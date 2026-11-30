@@ -314,13 +314,58 @@ const changePassword = async (req, res) => {
                 from: process.env.SMTP_FROM,
                 to: user.email,
                 subject: "Quên mật khẩu - Life Planner",
-                html: `
-                    <h2>Quên Mật Khóa</h2>
-                    <p>Chào mừng bạn quay lại Life Planner!</p>
-                    <p>Nhấn vào link bên dưới để đặt lại mật khẩu (hết hạn 1 giờ):</p>
-                    <a href="${resetUrl}" style="background: var(--neu-bg); color: var(--neu-blue); padding: 10px 20px; border-radius: 25px; text-decoration: none;">Đặt lại mật khẩu</a>
-                    <p>Nếu bạn không yêu cầu, có thể bỏ qua email này.</p>
-                `,
+                html: `<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quên mật khẩu - Life Planner</title>
+</head>
+<body style="margin:0;padding:0;background:#f1f5f9;font-family:'Plus Jakarta Sans',system-ui,-apple-system,Segoe UI,sans-serif;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:600px;margin:40px auto;padding:0 20px;">
+    <tr>
+      <td align="center">
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#ffffff;border-radius:24px;box-shadow:0 20px 60px rgba(100,116,139,0.12),0 8px 24px rgba(100,116,139,0.08);overflow:hidden;">
+          <tr>
+            <td align="center" style="padding:32px 24px 20px 24px;background:#f1f5f9;">
+              <div style="width:48px;height:48px;background:#ffffff;border-radius:14px;box-shadow:0 4px 12px rgba(100,116,139,0.15);display:inline-flex;align-items:center;justify-content:center;">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block;">
+                  <path d="M3 12a9 9 0 0 1 9 9 9 9 0 0 0 9-9 9 9 0 0 0-9-9 9 9 0 0 0-9 9Z" />
+                  <path d="M12 3v18M3 12h18" />
+                </svg>
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:28px 32px 24px 32px;color:#1e293b;text-align:center;" width="100%">
+              <h1 style="margin:0 0 12px 0;font-size:22px;font-weight:700;color:#0f172a;letter-spacing:-0.4px;">Quên Mật Khẩu</h1>
+              <p style="margin:0 0 6px 0;font-size:15px;line-height:1.6;color:#64748b;">Chào mừng bạn quay lại Life Planner!</p>
+              <p style="margin:0 0 24px 0;font-size:15px;line-height:1.6;color:#64748b;">Nhấn vào nút bên dưới để đặt lại mật khẩu (link hết hạn sau 1 giờ):</p>
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                <tr>
+                  <td align="center">
+                    <a href="${resetUrl}" style="display:inline-block;background:#2563eb;color:#ffffff;text-decoration:none;font-weight:600;font-size:15px;padding:14px 32px;border-radius:12px;box-shadow:0 10px 24px rgba(37,99,235,0.35);border:none;" target="_blank">
+                      Đặt lại mật khẩu
+                    </a>
+                  </td>
+                </tr>
+              </table>
+              <p style="margin:24px 0 0 0;font-size:13px;line-height:1.6;color:#94a3b8;">Nếu bạn không yêu cầu, có thể bỏ qua email này.</p>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:20px 28px;background:#f8fafc;border-top:1px solid #e2e8f0;color:#94a3b8;font-size:12px;line-height:1.5;text-align:center;">
+              Life Planner • Trợ giúp quản lý cuộc sống &amp; học tập<br/>
+              Nếu cần hỗ trợ, vui lòng phản hồi email này.<br/>
+              © 2026 Life Planner. All rights reserved.
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>`,
             });
             res.status(200).json({
                 success: true,
