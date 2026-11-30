@@ -75,6 +75,11 @@ export const AuthProvider = ({ children }) => {
     return res;
   };
 
+  const resetPassword = async (token, password) => {
+    const res = await api.resetPassword(token, password);
+    return res;
+  };
+
   const logout = () => {
     localStorage.removeItem("life_planner_token");
     setToken(null);
@@ -108,6 +113,7 @@ export const AuthProvider = ({ children }) => {
         adminLogin,
         register,
         forgotPassword,
+        resetPassword,
         logout,
         setUser,
         refreshUser,

@@ -56,9 +56,9 @@ export const ResetPasswordView = () => {
   if (!token) {
     return (
       <div className="neu-auth-wrapper">
-        <div className="flip-card-container" style={{ maxWidth: "400px", height: "auto" }}>
+        <div className="flip-card-container" style={{ maxWidth: "400px" }}>
           <div className="flip-card-inner" style={{ transform: "none" }}>
-            <div className="form-panel login-panel" style={{ height: "auto", minHeight: "400px" }}>
+            <div className="form-panel login-panel" style={{ minHeight: "400px" }}>
               <div className="panel-header">
                 <div className="neu-icon-circle">
                   <svg viewBox="0 0 24 24">
@@ -87,9 +87,9 @@ export const ResetPasswordView = () => {
 
   return (
     <div className="neu-auth-wrapper">
-      <div className="flip-card-container" style={{ maxWidth: "400px", height: "auto" }}>
+      <div className="flip-card-container" style={{ maxWidth: "400px" }}>
         <div className="flip-card-inner" style={{ transform: "none" }}>
-          <div className="form-panel login-panel" style={{ height: "auto", minHeight: "450px" }}>
+          <div className="form-panel login-panel" style={{ minHeight: "450px" }}>
             <div className="panel-header">
               <div className="neu-icon-circle">
                 <svg viewBox="0 0 24 24">

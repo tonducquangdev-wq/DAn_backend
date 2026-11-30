@@ -10,7 +10,6 @@ const generateToken = (userId) => {
         { id: userId }, 
         process.env.JWT_SECRET || "life_planner_secret_key_2026", 
 
-    // Đăng ký tài khoản mới
         { expiresIn: "7d" }
     );
 };
@@ -294,13 +293,20 @@ const changePassword = async (req, res) => {
             user.resetPasswordToken = resetTokenHash;
             user.resetPasswordExpires = Date.now() + 60 * 60 * 1000;
             await user.save();
+            if (!process.env.SMTP_HOST || !process.env.SMTP_USER || !process.env.SMTP_PASS) {
+                console.error("❌ Thiếu cấu hình SMTP (SMTP_HOST/SMTP_USER/SMTP_PASS).");
+                return res.status(500).json({
+                    success: false,
+                    message: "Máy chủ chưa cấu hình email (SMTP). Vui lòng liên hệ quản trị viên."
+                });
+            }
             const transporter = nodemailer.createTransport({
                 host: process.env.SMTP_HOST,
                 port: Number(process.env.SMTP_PORT) || 587,
                 secure: Number(process.env.SMTP_PORT) === 465,
                 auth: {
                     user: process.env.SMTP_USER,
-                    pass: process.env.SMTP_PASS,
+                    pass: (process.env.SMTP_PASS || "").replace(/\s/g, ""),
                 },
             });
             const resetUrl = `${process.env.CLIENT_URL}/reset-password?token=${resetToken}`;
@@ -321,6 +327,7 @@ const changePassword = async (req, res) => {
                 message: "Link reset mật khẩu đã được gửi đến email của bạn"
             });
         } catch (error) {
+            console.error("❌ Lỗi quên mật khẩu:", error);
             res.status(500).json({
                 success: false,
                 message: "Lỗi quên mật khẩu: " + error.message
@@ -365,17 +372,6 @@ const changePassword = async (req, res) => {
         }
     };
     
-module.exports = {
-    register,
-    login,
-    adminLogin,
-    getMe,
-    updateProfile,
-    changePassword,
-    forgotPassword,
-    resetPassword
-};
-
 module.exports = {
     register,
     login,
