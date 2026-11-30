@@ -281,7 +281,7 @@ Bảng **trung tâm** — tất cả loại lịch trình đều ghi vào đây:
 | GET | `/api/auth/me` | User | Lấy thông tin cá nhân |
 | PUT | `/api/auth/me` | User | Cập nhật profile, theme, cài đặt thông báo |
 | PUT | `/api/auth/me/password` | User | Đổi mật khẩu (verify mật khẩu cũ) |
-| POST | `/api/auth/forgot-password` | Public | Quên mật khẩu: gửi link reset qua email (nodemailer SMTP, token 1 giờ) |
+| POST | `/api/auth/forgot-password` | Public | Quên mật khẩu: gửi link reset qua email (Google Apps Script Web App qua fetch, token 1 giờ) |
 | POST | `/api/auth/reset-password` | Public | Đặt lại mật khẩu bằng token (bcrypt hash, xóa token sau khi dùng) |
 
 ### 8.2 Sự kiện — `/api/su-kien`

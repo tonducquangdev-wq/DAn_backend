@@ -1,7 +1,6 @@
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 const crypto = require("crypto");
-const nodemailer = require("nodemailer");
 const User = require("../../Model/User");
 
 // Hàm sinh JWT token
@@ -293,28 +292,15 @@ const changePassword = async (req, res) => {
             user.resetPasswordToken = resetTokenHash;
             user.resetPasswordExpires = Date.now() + 60 * 60 * 1000;
             await user.save();
-            if (!process.env.SMTP_HOST || !process.env.SMTP_USER || !process.env.SMTP_PASS) {
-                console.error("❌ Thiếu cấu hình SMTP (SMTP_HOST/SMTP_USER/SMTP_PASS).");
+            if (!process.env.GAS_WEB_APP_URL) {
+                console.error("❌ Thiếu GAS_WEB_APP_URL (Google Apps Script Web App URL).");
                 return res.status(500).json({
                     success: false,
-                    message: "Máy chủ chưa cấu hình email (SMTP). Vui lòng liên hệ quản trị viên."
+                    message: "Máy chủ chưa cấu hình dịch vụ email. Vui lòng liên hệ quản trị viên."
                 });
             }
-            const transporter = nodemailer.createTransport({
-                host: process.env.SMTP_HOST,
-                port: Number(process.env.SMTP_PORT) || 587,
-                secure: Number(process.env.SMTP_PORT) === 465,
-                auth: {
-                    user: process.env.SMTP_USER,
-                    pass: (process.env.SMTP_PASS || "").replace(/\s/g, ""),
-                },
-            });
             const resetUrl = `${process.env.CLIENT_URL}/reset-password?token=${resetToken}`;
-            await transporter.sendMail({
-                from: process.env.SMTP_FROM,
-                to: user.email,
-                subject: "Quên mật khẩu - Life Planner",
-                html: `<!DOCTYPE html>
+            const emailHtml = `<!DOCTYPE html>
 <html>
 <head>
   <meta charset="utf-8" />
@@ -365,8 +351,36 @@ const changePassword = async (req, res) => {
     </tr>
   </table>
 </body>
-</html>`,
-            });
+</html>`;
+
+            try {
+                const gasResp = await fetch(process.env.GAS_WEB_APP_URL, {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                    },
+                    body: JSON.stringify({
+                        to: user.email,
+                        subject: "Quên mật khẩu - Life Planner",
+                        html: emailHtml,
+                        text: `Chào mừng bạn quay lại Life Planner! Nhấn vào link bên dưới để đặt lại mật khẩu (hết hạn 1 giờ):\n${resetUrl}\nNếu bạn không yêu cầu, có thể bỏ qua email này.`,
+                    }),
+                });
+                const gasData = await gasResp.json().catch(() => null);
+                if (!gasResp.ok || gasData?.success === false) {
+                    console.error("❌ GAS lỗi:", gasData);
+                    return res.status(500).json({
+                        success: false,
+                        message: "Gửi email thất bại: " + (gasData?.error || gasResp.statusText),
+                    });
+                }
+            } catch (emailErr) {
+                console.error("❌ Lỗi gọi Google Apps Script:", emailErr);
+                return res.status(500).json({
+                    success: false,
+                    message: "Không thể kết nối đến dịch vụ email.",
+                });
+            }
             res.status(200).json({
                 success: true,
                 message: "Link reset mật khẩu đã được gửi đến email của bạn"
