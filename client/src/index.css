@@ -1253,6 +1253,12 @@ tbody td {
   box-sizing: border-box;
 }
 
+@media (max-width: 768px) {
+  .calendar-page-container {
+    padding: 2px 4px 4px 2px;
+  }
+}
+
 /* Top Control Bar */
 .cal-header-bar {
   display: flex;
@@ -1486,7 +1492,81 @@ tbody td {
   box-shadow: inset 2px 2px 5px rgba(0, 0, 0, 0.8), 0 0 10px rgba(129, 140, 248, 0.35) !important;
 }
 
-/* View Switcher */
+/* Filter Pills Responsive */ 
+.cal-filter-pills {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 2px 2px 6px 2px;
+}
+
+/* Hide scrollbar on WebKit (Chrome/Safari) for filter pills */
+.cal-filter-pills::-webkit-scrollbar {
+  display: none;
+}
+
+@media (min-width: 769px) {
+  .cal-filter-pills {
+    flex-wrap: nowrap;
+  }
+}
+
+@media (max-width: 768px) {
+  .cal-filter-pills {
+    justify-content: flex-start;
+  }
+}
+
+/* Filter Pill Hover & Active States */
+.filter-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 13px;
+  border-radius: 20px;
+  border: 1px solid #e2e8f0;
+  background: #f9fafb;
+  color: #334155;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+.filter-pill:hover {
+  transform: translateY(-1px);
+  box-shadow: 4px 4px 10px var(--neu-shadow-dark),
+             -4px -4px 10px var(--neu-shadow-light);
+}
+.filter-pill.active-all,
+.filter-pill.active {
+  background: #1f2937 !important;
+  border-color: #111827 !important;
+  color: #ffffff !important;
+  box-shadow: inset 2px 2px 5px rgba(0,0,0,0.4), inset -2px -2px 5px rgba(0,0,0,0.4) !important;
+}
+
+/* Category specific pill styling - Dark Mode (Vibrant Neon Glow & Crisp Contrast) */
+[data-theme='dark'] .filter-pill,
+[data-bs-theme='dark'] .filter-pill {
+  background: #0e1422 !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.5) !important;
+  color: #cbd5e1 !important;
+}
+[data-theme='dark'] .filter-pill:hover,
+[data-bs-theme='dark'] .filter-pill:hover {
+  background: #1e293b !important;
+  border-color: rgba(255, 255, 255, 0.22) !important;
+  color: #ffffff !important;
+}
+[data-theme='dark'] .filter-pill.active-all,
+[data-bs-theme='dark'] .filter-pill.active-all {
+  background: #2563eb !important;
+  border-color: #3b82f6 !important;
+  color: #ffffff !important;
+  box-shadow: 0 0 12px rgba(37, 99, 235, 0.45) !important;
+}
 .cal-view-switcher {
   display: flex;
   align-items: center;
@@ -2196,6 +2276,18 @@ tbody td {
   white-space: nowrap;
 }
 
+
+.event-corner-badge {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  background: var(--neu-bg);
+  border-radius: 50%;
+  padding: 2px 6px;
+  font-size: 0.6rem;
+  color: #fff;
+  box-shadow: 1px 1px 3px rgba(0, 0, 0, 0.15);
+}
 /* ============================================================
    DARK MODE CHO WEEK VIEW (ĐỒNG BỘ VỚI LỊCH THÁNG)
    ============================================================ */
@@ -3631,7 +3723,7 @@ tbody td {
     border-top: 1px solid rgba(0, 0, 0, 0.07);
     box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.05);
     z-index: 10000;
-    align-items: flex-start;
+    align-items: center;
     justify-content: space-around;
     padding: 6px calc(4px + env(safe-area-inset-right, 0px)) env(safe-area-inset-bottom, 0px) calc(4px + env(safe-area-inset-left, 0px));
     user-select: none;
@@ -3661,6 +3753,28 @@ tbody td {
 
   .mobile-bar-item:active {
     transform: scale(0.92);
+  }
+
+  /* Hiệu ứng hover cho nút điều hướng (neumorphism nhẹ) */
+  .mobile-bar-item:hover,
+  .mobile-bar-item:focus-visible {
+    background: rgba(0, 0, 0, 0.04);
+    border-radius: 10px;
+    transform: scale(0.97);
+  }
+
+  .mobile-bar-item:hover .mobile-bar-icon-box {
+    background: rgba(0, 0, 0, 0.07);
+  }
+
+  [data-theme='dark'] .mobile-bar-item:hover,
+  [data-bs-theme='dark'] .mobile-bar-item:hover {
+    background: rgba(255, 255, 255, 0.04);
+  }
+
+  [data-theme='dark'] .mobile-bar-item:hover .mobile-bar-icon-box,
+  [data-bs-theme='dark'] .mobile-bar-item:hover .mobile-bar-icon-box {
+    background: rgba(255, 255, 255, 0.09);
   }
 
   /* Khung icon bo squircle mềm */
@@ -3734,13 +3848,13 @@ tbody td {
     color: #a5b4fc;
   }
 
-  /* Nút FAB hình tròn nổi ở giữa */
+  /* Nút FAB hình tròn xún hàng với các nút khác */
   .mobile-bar-fab-container {
     flex: 0 0 60px;
     display: flex;
     justify-content: center;
+    align-items: center;
     position: relative;
-    top: -16px;
     z-index: 10001;
   }
 
@@ -3770,6 +3884,17 @@ tbody td {
 
   .mobile-bar-fab-btn:active {
     transform: scale(0.92);
+  }
+
+  /* Hiệu ứng hover cho nút FAB */
+  .mobile-bar-fab-btn:hover {
+    transform: scale(1.03);
+    box-shadow: 0 -4px 14px rgba(0, 0, 0, 0.1), 0 4px 16px rgba(79, 70, 229, 0.25);
+  }
+
+  [data-theme='dark'] .mobile-bar-fab-btn:hover,
+  [data-bs-theme='dark'] .mobile-bar-fab-btn:hover {
+    box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.5), 0 4px 20px rgba(99, 102, 241, 0.45);
   }
 
   .mobile-bar-fab-btn.fab-open i,

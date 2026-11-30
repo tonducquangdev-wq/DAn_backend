@@ -37,20 +37,9 @@ export const MobileBottomNav = ({ activeTab, setActiveTab, onOpenProfile, onOpen
     setActiveTab(tabId);
   };
 
-  // Nút [+] ở giữa footer: Kích hoạt trực tiếp chức năng Thêm Sự Kiện Lịch
-  const handleCreateEvent = () => {
-    if (activeTab !== "calendar") {
-      sessionStorage.setItem("autoOpenCreateEvent", "true");
-      setActiveTab("calendar");
-      setTimeout(() => {
-        window.dispatchEvent(new CustomEvent("open-create-event-modal"));
-      }, 120);
-    } else {
-      window.dispatchEvent(new CustomEvent("open-create-event-modal"));
-    }
-    if (onOpenCreateEvent) {
-      onOpenCreateEvent();
-    }
+  // Nút FAB ở giữa footer: điều hướng trực tiếp đến trang Công Việc (Dự án)
+  const handleGoToProjects = () => {
+    setActiveTab("projects");
   };
 
   return (
@@ -89,21 +78,24 @@ export const MobileBottomNav = ({ activeTab, setActiveTab, onOpenProfile, onOpen
         <span className="mobile-bar-label">Học tập</span>
       </button>
 
-      {/* 3. NÚT TRÒN GIỮA (FAB) NỔI BẬT - TRỰC TIẾP THÊM SỰ KIỆN */}
-      <div className="mobile-bar-fab-container">
-        <button
-          type="button"
-          className="mobile-bar-fab-btn"
-          onClick={handleCreateEvent}
-          aria-label="Thêm Sự Kiện Lịch Mới"
-          title="Thêm Sự Kiện Lịch Mới"
-        >
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-            <line x1="12" y1="5" x2="12" y2="19" />
-            <line x1="5" y1="12" x2="19" y2="12" />
+      {/* 3. CÔNG VIỆC (DỰ ÁN) - CÙNG KÍCH THƯỚC VÀ KIỂU DÁNH VỚI CÁC NÚT KHÁC */}
+      <button
+        type="button"
+        className={`mobile-bar-item ${activeTab === "projects" ? "active" : ""}`}
+        onClick={handleGoToProjects}
+        aria-label="Công Việc"
+        title="Công Việc"
+      >
+        <div className="mobile-bar-icon-box">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+            <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
+            <line x1="9" y1="8" x2="15" y2="8" />
+            <line x1="9" y1="12" x2="17" y2="12" />
+            <line x1="9" y1="16" x2="14" y2="16" />
           </svg>
-        </button>
-      </div>
+        </div>
+        <span className="mobile-bar-label">Công Việc</span>
+      </button>
 
       {/* 4. TẬP LUYỆN */}
       <button

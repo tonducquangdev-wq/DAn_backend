@@ -1082,7 +1082,7 @@ export const CalendarView = () => {
           </div>
 
           {/* Filter Pills */}
-          <div className="cal-filter-pills d-flex align-items-center gap-1.5 gap-md-2 flex-nowrap overflow-x-auto mt-2 pt-0.5 pb-0.5 w-100" style={{ scrollbarWidth: "none" }}>
+          <div className="cal-filter-pills d-flex align-items-center gap-1.5 gap-md-2 overflow-x-auto mt-2 pt-0.5 pb-0.5 w-100" style={{ scrollbarWidth: "none" }}>
             <button
               className={`filter-pill flex-shrink-0 ${filterType === "all" ? "active-all" : ""}`}
               onClick={() => setFilterType("all")}
@@ -1103,6 +1103,8 @@ export const CalendarView = () => {
               );
             })}
           </div>
+
+
         </div>
       )}
 
@@ -1272,7 +1274,7 @@ export const CalendarView = () => {
               </div>
 
               {/* Thanh Lọc Sự Kiện (Filter Pills) Trượt Ngang trên Mobile */}
-              <div className="cal-filter-pills d-flex align-items-center gap-1.5 flex-nowrap overflow-x-auto w-100 mb-2 px-1 flex-shrink-0" style={{ scrollbarWidth: "none" }}>
+              <div className="cal-filter-pills d-flex align-items-center gap-1.5 overflow-x-auto w-100 mb-2 px-1 flex-shrink-0" style={{ scrollbarWidth: "none" }}>
                 <button
                   className={`filter-pill flex-shrink-0 ${filterType === "all" ? "active-all" : ""}`}
                   onClick={() => setFilterType("all")}
@@ -1293,6 +1295,7 @@ export const CalendarView = () => {
                   );
                 })}
               </div>
+
 
               {/* 2. KHU VỰC CÁC CỘT NGÀY TRƯỢT NGANG (2 CỘT SONG SONG TRÊN MOBILE) */}
               <div
@@ -1387,9 +1390,6 @@ export const CalendarView = () => {
                                 }}
                                 title="Bấm để xem danh sách hoặc chi tiết sự kiện"
                               >
-                                <div className="event-corner-badge">
-                                  {typeInfo.icon} {typeInfo.shortLabel}
-                                </div>
                                 {/* Dòng 1: Chấm tròn ● + Tiêu đề sự kiện + Chuông 🔔 */}
                                 <div className="week-event-chip-header">
                                   <span className="event-chip-dot">●</span>

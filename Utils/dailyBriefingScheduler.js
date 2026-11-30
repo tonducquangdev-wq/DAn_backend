@@ -127,7 +127,7 @@ function buildDailyBriefingMessage(user, events) {
                 : ev.loai_su_kien === "cong-viec"
                 ? "💼"
                 : "☕";
-        return `${icon} ${time}: ${ev.tieu_de}`;
+        return `${icon} ${time}: ${ev.tieu_de}${ev.dia_diem ? ` - ${ev.dia_diem}` : ""}`;
     });
 
     if (count > 4) {

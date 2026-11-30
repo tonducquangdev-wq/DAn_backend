@@ -713,3 +713,5 @@ Giữ nguyên logic `toggleTheme` và `logout`.
    - **Xóa phần "x tín chỉ"** dưới tên môn học trong bảng danh sách.
    - CSS mới: `.schedule-times`, `.sched-chip`, `.sched-chip-day`, `.sched-chip-time`, `.sched-chip-room` trong `client/src/index.css` hỗ trợ Dark Mode.
  * **11/27/2026** — Bỏ thanh tab "Danh Sách Dự Án & Tasks / Setup Lịch Làm & Lương Part-time" trong `client/src/views/ProjectsView.jsx`: trang mặc định chỉ hiển thị danh sách dự án; click vào thẻ dự án mới mở màn hình chi tiết (Tasks của dự án + KPI lương + bảng ca làm lọc theo dự án qua `GET /api/ca-lam-viec?du_an_id=<id>`), có nút "← Quay lại danh sách dự án". Đã xóa CSS `.project-nav-tabs-bar`/`.project-nav-tab-btn` trong `client/src/index.css`. `vite build` thành công (47 modules, 0 lỗi).
+
+* **11/30/2026** — Sửa responsive Calendar mobile (`CalendarView.jsx` + `index.css`): khôi phục bộ lọc filter pills (Tất cả/Học tập/Tập luyện/Deadline/Cá nhân/Công việc) ở desktop header và week card mobile; xóa nút "HOC" (`event-corner-badge`) che nội dung sự kiện trên mobile; `vite build` thành công (48 modules, 0 lỗi).

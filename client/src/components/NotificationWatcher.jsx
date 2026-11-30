@@ -127,7 +127,7 @@ export const NotificationWatcher = () => {
 
                   sendBrowserNotification(
                     `🔔 Nhắc nhở: ${ev.tieu_de}`,
-                    `${timeMessage}${ev.dia_diem ? ` tại ${ev.dia_diem}` : ""}`
+                    `${timeMessage}${ev.dia_diem ? ` - ${ev.dia_diem}` : ""}`
                   );
 
                   const newAlert = {
