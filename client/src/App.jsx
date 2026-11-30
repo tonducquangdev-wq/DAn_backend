@@ -3,6 +3,7 @@ import React, { useState, useEffect } from "react";
 import { AuthProvider, useAuth } from "./context/AuthContext";
 import { AuthModal } from "./components/AuthModal";
 import { AdminLoginView } from "./views/AdminLoginView";
+import { ResetPasswordView } from "./views/ResetPasswordView";
 import { FloatingMenu } from "./components/FloatingMenu";
 import { ProfileModal } from "./components/ProfileModal";
 import { NotificationWatcher } from "./components/NotificationWatcher";
@@ -91,6 +92,10 @@ function MainApp() {
   }
 
   if (!user) {
+    const urlParams = new URLSearchParams(window.location.search);
+    const resetToken = urlParams.get("token");
+    const isResetPage = resetToken || window.location.pathname.includes("/reset-password");
+
     if (isAdminPortal) {
       return (
         <AdminLoginView
@@ -101,6 +106,9 @@ function MainApp() {
           }}
         />
       );
+    }
+    if (isResetPage) {
+      return <ResetPasswordView />;
     }
     return <AuthModal />;
   }

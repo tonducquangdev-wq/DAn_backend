@@ -23,14 +23,16 @@ const DAYS_OF_WEEK = [
 ];
 
 export const ProjectsView = () => {
-  // Tabs chính: 'projects' (Dự án & Tasks) | 'shifts' (Setup Lịch làm & Lương Part-time)
-  const [activeTab, setActiveTab] = useState("projects");
+  // selectedProjectId: null = hiển thị danh sách dự án, id = xem chi tiết 1 dự án
+  const [selectedProjectId, setSelectedProjectId] = useState(null);
 
   const [duAns, setDuAns] = useState([]);
   const [tasks, setTasks] = useState([]);
   const [shifts, setShifts] = useState([]);
   const [shiftStats, setShiftStats] = useState({});
   const [selectedShiftProject, setSelectedShiftProject] = useState("all");
+  const [projectShifts, setProjectShifts] = useState([]);
+  const [projectShiftStats, setProjectShiftStats] = useState({});
 
   // Modals
   const [showProjectModal, setShowProjectModal] = useState(false);
@@ -167,6 +169,21 @@ export const ProjectsView = () => {
   useEffect(() => {
     loadShifts();
   }, [selectedShiftProject]);
+
+  // Lấy shifts & stats của dự án đang xem chi tiết
+  useEffect(() => {
+    if (selectedProjectId) {
+      api.getCaLamViec(`?du_an_id=${selectedProjectId}`).then((res) => {
+        if (res.success) {
+          setProjectShifts(res.data || []);
+          setProjectShiftStats(res.stats || {});
+        }
+      });
+    } else {
+      setProjectShifts([]);
+      setProjectShiftStats({});
+    }
+  }, [selectedProjectId]);
 
   // Các dự án Part-time
   const partTimeProjects = useMemo(() => {
@@ -514,10 +531,25 @@ export const ProjectsView = () => {
       {/* Header Top */}
       <div className="header-top mb-3">
         <div>
-          <h1 className="page-title mb-0">💼 Quản Lý Việc Làm, Dự Án & Tasks</h1>
+          {selectedProjectId ? (
+            <button
+              type="button"
+              className="btn-secondary"
+              onClick={() => setSelectedProjectId(null)}
+              style={{ display: "inline-flex", alignItems: "center", gap: "6px", fontSize: "0.85rem" }}
+            >
+              <span>←</span> Quay lại danh sách dự án
+            </button>
+          ) : (
+            <h1 className="page-title mb-0">💼 Quản Lý Việc Làm, Dự Án & Tasks</h1>
+          )}
         </div>
         <div className="action-bar">
-          {activeTab === "projects" ? (
+          {selectedProjectId ? (
+            <button className="btn-primary" onClick={handleOpenProjectModal}>
+              ➕ Tạo Dự Án / Việc Làm Mới
+            </button>
+          ) : (
             <>
               <button className="btn-secondary" onClick={() => handleOpenTaskModal()}>
                 ➕ Thêm Task Mới
@@ -526,39 +558,14 @@ export const ProjectsView = () => {
                 ➕ Tạo Dự Án / Việc Làm Mới
               </button>
             </>
-          ) : (
-            <>
-              <button className="btn-secondary" onClick={() => handleOpenSingleShiftModal()}>
-                ➕ Thêm 1 Ca Làm
-              </button>
-              <button className="btn-primary" onClick={handleOpenBulkShiftModal}>
-                ⚡ Setup Lịch Tuần (Hàng Loạt)
-              </button>
-            </>
           )}
         </div>
       </div>
 
-      {/* Segmented Navigation Tab Bar (Thiết kế viền dịu nhẹ, êm mắt, không chói) */}
-      <div className="project-nav-tabs-bar">
-        <button
-          className={`project-nav-tab-btn ${activeTab === "projects" ? "active" : ""}`}
-          onClick={() => setActiveTab("projects")}
-        >
-          <span>📁</span> Danh Sách Dự Án & Tasks
-        </button>
-        <button
-          className={`project-nav-tab-btn ${activeTab === "shifts" ? "active" : ""}`}
-          onClick={() => setActiveTab("shifts")}
-        >
-          <span>🏪</span> Setup Lịch Làm & Lương Part-time
-        </button>
-      </div>
-
       {/* ============================================================
-          TAB 1: QUẢN LÝ DỰ ÁN & TASKS TODO
+          DANH SÁCH DỰ ÁN & TASKS (luôn hiển thị)
           ============================================================ */}
-      {activeTab === "projects" && (
+      {!selectedProjectId && (
         <>
           {/* Danh sách Dự án / Nơi làm việc */}
           <div style={{ marginBottom: "32px" }}>
@@ -591,13 +598,15 @@ export const ProjectsView = () => {
                     <div
                       key={da._id}
                       className="glass-card"
+                      onClick={() => setSelectedProjectId(da._id)}
                       style={{
                         borderLeft: `6px solid ${da.mau_sac || "var(--primary)"}`,
                         display: "flex",
                         flexDirection: "column",
                         justifyContent: "space-between",
                         transition: "transform 0.2s ease, box-shadow 0.2s ease",
-                        position: "relative"
+                        position: "relative",
+                        cursor: "pointer"
                       }}
                     >
                       <div>
@@ -625,7 +634,7 @@ export const ProjectsView = () => {
                             <button
                               type="button"
                               title="Chỉnh sửa dự án"
-                              onClick={() => handleOpenEditProjectModal(da)}
+                              onClick={(e) => { e.stopPropagation(); handleOpenEditProjectModal(da) }}
                               style={{
                                 background: "none",
                                 border: "none",
@@ -644,7 +653,7 @@ export const ProjectsView = () => {
                             <button
                               type="button"
                               title="Xóa dự án"
-                              onClick={() => handleDeleteProject(da._id, da.ten_du_an)}
+                              onClick={(e) => { e.stopPropagation(); handleDeleteProject(da._id, da.ten_du_an) }}
                               style={{
                                 background: "none",
                                 border: "none",
@@ -719,19 +728,6 @@ export const ProjectsView = () => {
                         }}
                       >
                         <div style={{ display: "flex", gap: "6px" }}>
-                          {isPartTime && (
-                            <button
-                              type="button"
-                              className="btn-secondary"
-                              style={{ fontSize: "0.75rem", padding: "4px 10px", height: "auto" }}
-                              onClick={() => {
-                                setSelectedShiftProject(da._id);
-                                setActiveTab("shifts");
-                              }}
-                            >
-                              📅 Xem Lịch Ca
-                            </button>
-                          )}
                           <button
                             type="button"
                             className="btn-secondary"
@@ -741,228 +737,96 @@ export const ProjectsView = () => {
                             + Thêm Task
                           </button>
                         </div>
-                      </div>
                     </div>
-                  );
+                  </div>
+                );
                 })}
               </div>
             )}
           </div>
 
-          {/* Danh sách Task / Todo */}
-          <div className="glass-card">
-            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "18px", flexWrap: "wrap", gap: "10px" }}>
-              <h3 style={{ fontSize: "1.15rem", fontWeight: "800", display: "flex", alignItems: "center", gap: "10px", margin: 0 }}>
-                ✅ Danh Sách Công Việc (Tasks) ({tasks.length})
-              </h3>
-              <span style={{ fontSize: "0.8rem", color: "var(--text-muted)" }}>
-                Tick checkbox để đánh dấu hoàn thành (sẽ tự cập nhật trên Lịch)
-              </span>
-            </div>
-
-            {tasks.length === 0 ? (
-              <p style={{ color: "var(--text-muted)", fontStyle: "italic", textAlign: "center", padding: "30px 0" }}>
-                Chưa có công việc nào được tạo. Hãy bấm "Thêm Task Mới".
-              </p>
-            ) : (
-              <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
-                {tasks.map((t) => {
-                  const isDone = t.trang_thai === "hoan_thanh";
-                  return (
-                    <div
-                      key={t._id}
-                      className="today-event-item"
-                      style={{
-                        display: "flex",
-                        alignItems: "center",
-                        justifyContent: "space-between",
-                        padding: "16px 20px",
-                        opacity: isDone ? 0.72 : 1,
-                        transition: "all 0.2s ease"
-                      }}
-                    >
-                      <div style={{ display: "flex", alignItems: "center", gap: "16px", flex: 1 }}>
-                        <input
-                          type="checkbox"
-                          checked={isDone}
-                          onChange={() => toggleTaskStatus(t)}
-                          style={{
-                            width: "22px",
-                            height: "22px",
-                            cursor: "pointer",
-                            accentColor: "var(--primary)",
-                            flexShrink: 0
-                          }}
-                          title="Đánh dấu trạng thái"
-                        />
-                        <div style={{ flex: 1 }}>
-                          <div
-                            style={{
-                              fontWeight: "700",
-                              fontSize: "0.95rem",
-                              textDecoration: isDone ? "line-through" : "none",
-                              color: isDone ? "var(--text-muted)" : "var(--text-main)"
-                            }}
-                          >
-                            {t.tieu_de}
-                          </div>
-
-                          <div style={{ display: "flex", alignItems: "center", gap: "14px", flexWrap: "wrap", marginTop: "4px" }}>
-                            {t.du_an_id && (
-                              <div style={{ fontSize: "0.8rem", color: "var(--text-muted)" }}>
-                                📁 Nơi làm / Dự án:{" "}
-                                <span
-                                  style={{
-                                    fontWeight: "600",
-                                    color: t.du_an_id.mau_sac || "var(--primary)"
-                                  }}
-                                >
-                                  {t.du_an_id.ten_du_an}
-                                </span>
-                              </div>
-                            )}
-
-                            {t.han_chot && (
-                              <div
-                                style={{
-                                  fontSize: "0.8rem",
-                                  color: isDone ? "var(--text-muted)" : "#f59e0b",
-                                  fontWeight: 600,
-                                  display: "flex",
-                                  alignItems: "center",
-                                  gap: "4px"
-                                }}
-                              >
-                                <span>⏰ Hạn chót:</span>
-                                <span>{formatDateTimeDisplay(t.han_chot)}</span>
-                              </div>
-                            )}
-
-                            {t.ngay_lam && t.gio_bat_dau && t.gio_ket_thuc ? (
-                              <div
-                                style={{
-                                  fontSize: "0.8rem",
-                                  color: isDone ? "var(--text-muted)" : "#10b981",
-                                  fontWeight: 700,
-                                  display: "flex",
-                                  alignItems: "center",
-                                  gap: "6px",
-                                  background: "rgba(16, 185, 129, 0.1)",
-                                  padding: "3px 10px",
-                                  borderRadius: "8px"
-                                }}
-                              >
-                                <span>📅 Đã set lịch:</span>
-                                <span>{formatDateDisplay(t.ngay_lam)}</span>
-                                <span>({t.gio_bat_dau} - {t.gio_ket_thuc})</span>
-                              </div>
-                            ) : (
-                              <span
-                                style={{
-                                  fontSize: "0.72rem",
-                                  color: "var(--text-muted)",
-                                  background: "rgba(255,255,255,0.06)",
-                                  padding: "2px 8px",
-                                  borderRadius: "4px"
-                                }}
-                              >
-                                📌 Chưa set lịch
-                              </span>
-                            )}
-                          </div>
-                        </div>
-                      </div>
-
-                      <div style={{ display: "flex", alignItems: "center", gap: "10px", flexShrink: 0 }}>
-                        <span
-                          className={`badge ${
-                            t.do_uu_tien === "cao"
-                              ? "badge-danger"
-                              : t.do_uu_tien === "thap"
-                              ? "badge-success"
-                              : "badge-warning"
-                          }`}
-                        >
-                          {t.do_uu_tien === "cao"
-                            ? "Ưu tiên cao"
-                            : t.do_uu_tien === "thap"
-                            ? "Ưu tiên thấp"
-                            : "Ưu tiên trung bình"}
-                        </span>
-
-                        <button
-                          type="button"
-                          title="Xóa công việc"
-                          onClick={() => handleDeleteTask(t._id, t.tieu_de)}
-                          style={{
-                            background: "none",
-                            border: "none",
-                            cursor: "pointer",
-                            color: "var(--text-muted)",
-                            fontSize: "0.95rem",
-                            padding: "4px 8px",
-                            borderRadius: "6px"
-                          }}
-                          onMouseEnter={(e) => (e.currentTarget.style.color = "#ef4444")}
-                          onMouseLeave={(e) => (e.currentTarget.style.color = "var(--text-muted)")}
-                        >
-                          🗑️
-                        </button>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            )}
-          </div>
         </>
       )}
 
       {/* ============================================================
-          TAB 2: SETUP LỊCH LÀM VIỆC & LƯƠNG PART-TIME
+          CHI TIẾT DỰ ÁN (Tasks + Lịch làm & Lương của 1 dự án)
           ============================================================ */}
-      {activeTab === "shifts" && (
-        <div>
-          {/* Bộ lọc Nơi làm việc Part-time & Nút Action */}
-          <div className="glass-card mb-4" style={{ padding: "16px 20px" }}>
-            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: "14px" }}>
-              <div style={{ display: "flex", alignItems: "center", gap: "12px", flexWrap: "wrap" }}>
-                <span style={{ fontWeight: 700, fontSize: "0.92rem", color: "var(--text-main)" }}>
-                  🏪 Chọn nơi làm việc:
-                </span>
-                <select
-                  value={selectedShiftProject}
-                  onChange={(e) => setSelectedShiftProject(e.target.value)}
-                  style={{
-                    padding: "6px 14px",
-                    borderRadius: "10px",
-                    background: "var(--bg-surface)",
-                    border: "1px solid var(--border-color)",
-                    color: "var(--text-main)",
-                    fontWeight: 600,
-                    fontSize: "0.88rem"
-                  }}
-                >
-                  <option value="all">-- Tất cả các nơi làm việc --</option>
-                  {partTimeProjects.map((p) => (
-                    <option key={p._id} value={p._id}>
-                      {p.ten_du_an} ({Number(p.luong_theo_gio || 0).toLocaleString("vi-VN")} đ/h)
-                    </option>
-                  ))}
-                </select>
-                <button
-                  type="button"
-                  className="btn-secondary"
-                  style={{ fontSize: "0.82rem", padding: "6px 14px", borderRadius: "8px", display: "inline-flex", alignItems: "center", gap: "5px" }}
-                  onClick={() => {
-                    loadShifts();
-                    showToast("Đã đồng bộ và tính toán lại lương thành công! 💰", "success");
-                  }}
-                  title="Kiểm tra và tự động tính toán lại lương tích lũy"
-                >
-                  🔄 Đồng bộ & Tính lại lương
-                </button>
+      {selectedProjectId && (
+        <>
+          <div style={{ marginBottom: "20px" }}>
+            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "10px" }}>
+              <h3 style={{ fontSize: "1.2rem", fontWeight: "800", margin: 0 }}>📋 Chi Tiết Dự Án</h3>
+              <button
+                type="button"
+                className="btn-secondary"
+                onClick={() => setSelectedProjectId(null)}
+                style={{ fontSize: "0.85rem", padding: "4px 12px" }}
+              >
+                ← Quay lại
+              </button>
+            </div>
+          </div>
+
+          {/* Danh sách Task thuộc dự án đã chọn */}
+          <div className="glass-card" style={{ marginBottom: "24px" }}>
+            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "16px" }}>
+              <h3 style={{ fontSize: "1.1rem", fontWeight: "800", margin: 0 }}>✅ Công Việc (Tasks)</h3>
+              <button className="btn-secondary" style={{ fontSize: "0.82rem", padding: "4px 12px" }} onClick={() => handleOpenTaskModal(selectedProjectId)}>
+                + Thêm Task
+              </button>
+            </div>
+            {tasks.filter((t) => (t.du_an_id && t.du_an_id._id) === selectedProjectId).length === 0 ? (
+              <p style={{ color: "var(--text-muted)", fontStyle: "italic", textAlign: "center", padding: "24px 0" }}>Chưa có công việc nào thuộc dự án này.</p>
+            ) : (
+              <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
+                {tasks
+                  .filter((t) => (t.du_an_id && t.du_an_id._id) === selectedProjectId)
+                  .map((t) => {
+                    const isDone = t.trang_thai === "hoan_thanh";
+                    return (
+                      <div
+                        key={t._id}
+                        className="today-event-item"
+                        style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "14px 18px", opacity: isDone ? 0.72 : 1 }}
+                      >
+                        <div style={{ display: "flex", alignItems: "center", gap: "14px", flex: 1 }}>
+                          <input
+                            type="checkbox"
+                            checked={isDone}
+                            onChange={() => toggleTaskStatus(t)}
+                            style={{ width: "20px", height: "20px", cursor: "pointer", accentColor: "var(--primary)", flexShrink: 0 }}
+                          />
+                          <div style={{ flex: 1 }}>
+                            <div style={{ fontWeight: "700", fontSize: "0.95rem", textDecoration: isDone ? "line-through" : "none", color: isDone ? "var(--text-muted)" : "var(--text-main)" }}>
+                              {t.tieu_de}
+                            </div>
+                            {t.han_chot && (
+                              <div style={{ fontSize: "0.8rem", color: "#f59e0b", fontWeight: 600, display: "flex", alignItems: "center", gap: "4px", marginTop: "4px" }}>
+                                <span>⏰ Hạn chót:</span> <span>{formatDateTimeDisplay(t.han_chot)}</span>
+                              </div>
+                            )}
+                          </div>
+                        </div>
+                        <button type="button" title="Xóa công việc" onClick={() => handleDeleteTask(t._id, t.tieu_de)} style={{ background: "none", border: "none", cursor: "pointer", color: "var(--text-muted)", fontSize: "0.95rem", padding: "4px 8px" }}>🗑️</button>
+                      </div>
+                    );
+                  })}
               </div>
+            )}
+          </div>
+
+          {/* Header Lịch làm & Lương của dự án đã chọn */}
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "16px", gap: "10px", flexWrap: "wrap" }}>
+            <h3 style={{ fontSize: "1.1rem", fontWeight: "800", margin: 0 }}>🗓️ Lịch Ca Làm & Lương</h3>
+            <div style={{ display: "flex", gap: "8px" }}>
+              <button className="btn-secondary" style={{ fontSize: "0.82rem", padding: "4px 12px" }} onClick={() => handleOpenSingleShiftModal(selectedProjectId)}>+ Thêm 1 Ca Làm</button>
+              <button className="btn-primary" style={{ fontSize: "0.82rem", padding: "4px 12px" }} onClick={handleOpenBulkShiftModal}>⚡ Setup Lịch Tuần</button>
+            </div>
+          </div>
+          {/* Thông tin dự án hiện đang xem */}
+          <div className="glass-card mb-4" style={{ padding: "16px 20px" }}>
+            <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
+              <span style={{ fontWeight: 700, fontSize: "0.92rem", color: "var(--text-main)" }}>🏪 Xem chi tiết dự án đã chọn</span>
             </div>
           </div>
 
@@ -976,10 +840,10 @@ export const ProjectsView = () => {
               <div>
                 <div className="shift-kpi-label">Tổng Giờ Đã Làm</div>
                 <div className="shift-kpi-val font-numeric">
-                  {shiftStats.tong_gio_da_lam || 0} Giờ
+                  {projectShiftStats.tong_gio_da_lam || 0} Giờ
                 </div>
                 <div style={{ fontSize: "0.72rem", color: "var(--text-muted)", marginTop: "2px" }}>
-                  Đã hoàn thành {shiftStats.so_ca_da_lam || 0} ca
+                  Đã hoàn thành {projectShiftStats.so_ca_da_lam || 0} ca
                 </div>
               </div>
             </div>
@@ -992,7 +856,7 @@ export const ProjectsView = () => {
               <div>
                 <div className="shift-kpi-label">Lương Đã Kiếm Được</div>
                 <div className="shift-kpi-val font-numeric" style={{ color: "#10b981" }}>
-                  {(shiftStats.luong_tich_luy || 0).toLocaleString("vi-VN")} đ
+                  {(projectShiftStats.luong_tich_luy || 0).toLocaleString("vi-VN")} đ
                 </div>
                 <div style={{ fontSize: "0.72rem", color: "var(--text-muted)", marginTop: "2px" }}>
                   Tự cộng dồn theo các ngày đã trôi qua
@@ -1008,10 +872,10 @@ export const ProjectsView = () => {
               <div>
                 <div className="shift-kpi-label">Lương Dự Kiến Toàn Ca</div>
                 <div className="shift-kpi-val font-numeric">
-                  {(shiftStats.luong_du_kien_toan_bo || 0).toLocaleString("vi-VN")} đ
+                  {(projectShiftStats.luong_du_kien_toan_bo || 0).toLocaleString("vi-VN")} đ
                 </div>
                 <div style={{ fontSize: "0.72rem", color: "var(--text-muted)", marginTop: "2px" }}>
-                  Tổng {shiftStats.tong_gio_toan_bo || 0} giờ đã đăng ký
+                  Tổng {projectShiftStats.tong_gio_toan_bo || 0} giờ đã đăng ký
                 </div>
               </div>
             </div>
@@ -1023,13 +887,13 @@ export const ProjectsView = () => {
               </div>
               <div>
                 <div className="shift-kpi-label">Ca Làm Tiếp Theo</div>
-                {shiftStats.ca_tiep_theo ? (
+                {projectShiftStats.ca_tiep_theo ? (
                   <>
                     <div style={{ fontWeight: 800, fontSize: "0.95rem", color: "var(--text-main)" }}>
-                      {formatDateDisplay(shiftStats.ca_tiep_theo.thoi_gian_bat_dau)}
+                      {formatDateDisplay(projectShiftStats.ca_tiep_theo.thoi_gian_bat_dau)}
                     </div>
                     <div style={{ fontSize: "0.75rem", color: "var(--primary)", fontWeight: 700, marginTop: "2px" }}>
-                      ⏰ {shiftStats.ca_tiep_theo.gio_bat_dau} - {shiftStats.ca_tiep_theo.gio_ket_thuc}
+                      ⏰ {projectShiftStats.ca_tiep_theo.gio_bat_dau} - {projectShiftStats.ca_tiep_theo.gio_ket_thuc}
                     </div>
                   </>
                 ) : (
@@ -1045,14 +909,14 @@ export const ProjectsView = () => {
           <div className="glass-card">
             <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "16px", flexWrap: "wrap", gap: "10px" }}>
               <h3 style={{ fontSize: "1.15rem", fontWeight: "800", display: "flex", alignItems: "center", gap: "8px", margin: 0 }}>
-                🗓️ Lịch Ca Làm Việc ({shifts.length} Ca)
+                🗓️ Lịch Ca Làm Việc ({projectShifts.length} Ca)
               </h3>
               <span style={{ fontSize: "0.8rem", color: "var(--text-muted)" }}>
                 Hệ thống tự động cộng dồn giờ và tiền lương khi thời gian ca kết thúc
               </span>
             </div>
 
-            {shifts.length === 0 ? (
+            {projectShifts.length === 0 ? (
               <div className="text-center py-5" style={{ color: "var(--text-muted)" }}>
                 <p style={{ fontSize: "0.92rem", margin: 0 }}>
                   Chưa có ca làm việc nào được thiết lập. Hãy bấm nút ở trên cùng để thêm ca làm hoặc setup lịch tuần.
@@ -1084,7 +948,7 @@ export const ProjectsView = () => {
                     </tr>
                   </thead>
                   <tbody>
-                    {shifts.map((sh) => {
+                    {projectShifts.map((sh) => {
                       const isPast = sh.trang_thai === "da_hoan_thanh";
                       const isAbsent = sh.trang_thai === "nghi_phep";
 
@@ -1206,7 +1070,7 @@ export const ProjectsView = () => {
               </div>
             )}
           </div>
-        </div>
+        </>
       )}
 
       {/* ============================================================

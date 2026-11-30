@@ -33,7 +33,9 @@ const userSchema = new mongoose.Schema(
         },
         phone: { type: String, default: null },
         bio: { type: String, default: null },
-        is_expert_verified: { type: Boolean, default: false }
+        is_expert_verified: { type: Boolean, default: false },
+        resetPasswordToken: { type: String, default: null },
+        resetPasswordExpires: { type: Date, default: null }
     },
     { timestamps: true }
 );

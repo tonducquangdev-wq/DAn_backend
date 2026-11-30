@@ -3492,58 +3492,6 @@ tbody td {
   color: #ffffff !important;
 }
 
-/* ============================================================
-   PROJECT & WORK SHIFTS SEGMENTED TABS (EYE-FRIENDLY & CLEAN)
-   ============================================================ */
-.project-nav-tabs-bar {
-  display: inline-flex;
-  align-items: center;
-  background: var(--bg-recessed);
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-pill);
-  padding: 4px;
-  gap: 4px;
-  margin-bottom: 24px;
-  max-width: 100%;
-  overflow-x: auto;
-  box-shadow: var(--neu-card-inset);
-}
-
-.project-nav-tab-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 8px 20px;
-  border-radius: var(--radius-pill);
-  border: none;
-  background: transparent;
-  color: var(--text-muted);
-  font-size: 0.88rem;
-  font-weight: 700;
-  cursor: pointer;
-  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
-  white-space: nowrap;
-}
-
-.project-nav-tab-btn:hover {
-  color: var(--text-main);
-  background: rgba(255, 255, 255, 0.05);
-}
-
-.project-nav-tab-btn.active {
-  background: var(--bg-surface);
-  color: var(--primary) !important;
-  font-weight: 800;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  box-shadow: 2px 2px 8px var(--neu-shadow-dark), -2px -2px 8px var(--neu-shadow-light);
-}
-
-[data-theme='dark'] .project-nav-tab-btn.active {
-  background: var(--neu-bg);
-  border-color: rgba(255, 255, 255, 0.08);
-  box-shadow: 2px 2px 8px rgba(0, 0, 0, 0.5), -1px -1px 3px rgba(255, 255, 255, 0.04);
-}
-
 /* Shift KPI Cards */
 .shift-kpi-strip {
   display: grid;

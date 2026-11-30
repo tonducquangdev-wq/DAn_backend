@@ -8,7 +8,9 @@ const {
     adminLogin,
     getMe, 
     updateProfile, 
-    changePassword 
+    changePassword,
+    forgotPassword,
+    resetPassword
 } = require("../Controller/api/authController");
 const authMiddleware = require("../Middleware/authMiddleware");
 
@@ -57,6 +59,17 @@ const loginValidator = [
 router.post("/register", registerValidator, handleValidationErrors, register);
 router.post("/login", loginValidator, handleValidationErrors, login);
 router.post("/admin-login", adminLoginLimiter, loginValidator, handleValidationErrors, adminLogin);
+
+// Forgot / Reset Password routes (Public)
+const forgotPasswordValidator = [
+    body("email").trim().notEmpty().withMessage("Vui lòng nhập email").isEmail().withMessage("Email không đúng định dạng hợp lệ"),
+];
+const resetPasswordValidator = [
+    body("token").notEmpty().withMessage("Vui lòng nhập token"),
+    body("password").notEmpty().withMessage("Vui lòng nhập mật khẩu mới").isLength({ min: 6 }).withMessage("Mật khẩu phải có tối thiểu 6 ký tự"),
+];
+router.post("/forgot-password", forgotPasswordValidator, handleValidationErrors, forgotPassword);
+router.post("/reset-password", resetPasswordValidator, handleValidationErrors, resetPassword);
 
 // Protected Profile routes
 router.get("/me", authMiddleware, getMe);

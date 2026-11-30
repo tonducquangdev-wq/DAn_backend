@@ -126,6 +126,19 @@
   text-align: center;
 }
 
+.neu-alert-success {
+  background: var(--neu-bg);
+  color: #10b981;
+  padding: 10px 14px;
+  border-radius: 16px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  margin-bottom: 12px;
+  box-shadow: inset 3px 3px 6px var(--neu-inset-dark),
+             inset -3px -3px 6px var(--neu-inset-light);
+  text-align: center;
+}
+
 /* Form Input Groups */
 .neu-form {
   display: flex;

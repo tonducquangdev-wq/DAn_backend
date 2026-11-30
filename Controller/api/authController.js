@@ -1,5 +1,7 @@
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
+const crypto = require("crypto");
+const nodemailer = require("nodemailer");
 const User = require("../../Model/User");
 
 // Hàm sinh JWT token
@@ -7,6 +9,8 @@ const generateToken = (userId) => {
     return jwt.sign(
         { id: userId }, 
         process.env.JWT_SECRET || "life_planner_secret_key_2026", 
+
+    // Đăng ký tài khoản mới
         { expiresIn: "7d" }
     );
 };
@@ -268,11 +272,117 @@ const changePassword = async (req, res) => {
     }
 };
 
+// Quên mật khẩu
+    const forgotPassword = async (req, res) => {
+        try {
+            const { email } = req.body;
+            if (!email) {
+                return res.status(400).json({
+                    success: false,
+                    message: "Vui lòng nhập email"
+                });
+            }
+            const user = await User.findOne({ email: email.trim().toLowerCase() });
+            if (!user) {
+                return res.status(200).json({
+                    success: true,
+                    message: "Nếu email này tồn tại trong hệ thống, chúng tôi sẽ gửi link reset mật khẩu đến địa chỉ của bạn"
+                });
+            }
+            const resetToken = crypto.randomBytes(32).toString("hex");
+            const resetTokenHash = crypto.createHash("sha256").update(resetToken).digest("hex");
+            user.resetPasswordToken = resetTokenHash;
+            user.resetPasswordExpires = Date.now() + 60 * 60 * 1000;
+            await user.save();
+            const transporter = nodemailer.createTransport({
+                host: process.env.SMTP_HOST,
+                port: Number(process.env.SMTP_PORT) || 587,
+                secure: Number(process.env.SMTP_PORT) === 465,
+                auth: {
+                    user: process.env.SMTP_USER,
+                    pass: process.env.SMTP_PASS,
+                },
+            });
+            const resetUrl = `${process.env.CLIENT_URL}/reset-password?token=${resetToken}`;
+            await transporter.sendMail({
+                from: process.env.SMTP_FROM,
+                to: user.email,
+                subject: "Quên mật khẩu - Life Planner",
+                html: `
+                    <h2>Quên Mật Khóa</h2>
+                    <p>Chào mừng bạn quay lại Life Planner!</p>
+                    <p>Nhấn vào link bên dưới để đặt lại mật khẩu (hết hạn 1 giờ):</p>
+                    <a href="${resetUrl}" style="background: var(--neu-bg); color: var(--neu-blue); padding: 10px 20px; border-radius: 25px; text-decoration: none;">Đặt lại mật khẩu</a>
+                    <p>Nếu bạn không yêu cầu, có thể bỏ qua email này.</p>
+                `,
+            });
+            res.status(200).json({
+                success: true,
+                message: "Link reset mật khẩu đã được gửi đến email của bạn"
+            });
+        } catch (error) {
+            res.status(500).json({
+                success: false,
+                message: "Lỗi quên mật khẩu: " + error.message
+            });
+        }
+    };
+    
+    // Đổi mật khẩu qua token
+    const resetPassword = async (req, res) => {
+        try {
+            const { token, password } = req.body;
+            if (!token || !password) {
+                return res.status(400).json({
+                    success: false,
+                    message: "Vui lòng nhập token và mật khẩu mới"
+                });
+            }
+            const resetTokenHash = crypto.createHash("sha256").update(token).digest("hex");
+            const user = await User.findOne({
+                resetPasswordToken: resetTokenHash,
+                resetPasswordExpires: { $gt: Date.now() }
+            });
+            if (!user) {
+                return res.status(400).json({
+                    success: false,
+                    message: "Token không hợp lệ hoặc đã hết hạn"
+                });
+            }
+            user.password = await bcrypt.hash(password, 10);
+            user.resetPasswordToken = null;
+            user.resetPasswordExpires = null;
+            await user.save();
+            res.status(200).json({
+                success: true,
+                message: "Đổi mật khẩu thành công"
+            });
+        } catch (error) {
+            res.status(500).json({
+                success: false,
+                message: "Lỗi đổi mật khẩu: " + error.message
+            });
+        }
+    };
+    
 module.exports = {
     register,
     login,
     adminLogin,
     getMe,
     updateProfile,
-    changePassword
+    changePassword,
+    forgotPassword,
+    resetPassword
+};
+
+module.exports = {
+    register,
+    login,
+    adminLogin,
+    getMe,
+    updateProfile,
+    changePassword,
+    forgotPassword,
+    resetPassword
 };

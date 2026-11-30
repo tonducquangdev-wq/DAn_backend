@@ -281,6 +281,8 @@ Bảng **trung tâm** — tất cả loại lịch trình đều ghi vào đây:
 | GET | `/api/auth/me` | User | Lấy thông tin cá nhân |
 | PUT | `/api/auth/me` | User | Cập nhật profile, theme, cài đặt thông báo |
 | PUT | `/api/auth/me/password` | User | Đổi mật khẩu (verify mật khẩu cũ) |
+| POST | `/api/auth/forgot-password` | Public | Quên mật khẩu: gửi link reset qua email (nodemailer SMTP, token 1 giờ) |
+| POST | `/api/auth/reset-password` | Public | Đặt lại mật khẩu bằng token (bcrypt hash, xóa token sau khi dùng) |
 
 ### 8.2 Sự kiện — `/api/su-kien`
 | Method | Endpoint | Auth | Mô tả |
@@ -710,3 +712,4 @@ Giữ nguyên logic `toggleTheme` và `logout`.
    - **Thiết kế lại ô hiển thị**: mỗi buổi học là 1 chip Neumorphism `[Thứ X] giờ–giờ (phòng)` (nền `var(--neu-bg)`, inset shadow, chữ ngày mảng in đậm, giờ dùng `font-numeric`), thay thế 2 kiểu hiển thị trộn lẫn trước đó.
    - **Xóa phần "x tín chỉ"** dưới tên môn học trong bảng danh sách.
    - CSS mới: `.schedule-times`, `.sched-chip`, `.sched-chip-day`, `.sched-chip-time`, `.sched-chip-room` trong `client/src/index.css` hỗ trợ Dark Mode.
+ * **11/27/2026** — Bỏ thanh tab "Danh Sách Dự Án & Tasks / Setup Lịch Làm & Lương Part-time" trong `client/src/views/ProjectsView.jsx`: trang mặc định chỉ hiển thị danh sách dự án; click vào thẻ dự án mới mở màn hình chi tiết (Tasks của dự án + KPI lương + bảng ca làm lọc theo dự án qua `GET /api/ca-lam-viec?du_an_id=<id>`), có nút "← Quay lại danh sách dự án". Đã xóa CSS `.project-nav-tabs-bar`/`.project-nav-tab-btn` trong `client/src/index.css`. `vite build` thành công (47 modules, 0 lỗi).

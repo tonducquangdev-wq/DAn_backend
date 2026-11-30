@@ -64,6 +64,11 @@ export const api = {
   updateProfile: (data) => request("/auth/me", { method: "PUT", body: JSON.stringify(data) }),
   changePassword: (data) => request("/auth/me/password", { method: "PUT", body: JSON.stringify(data) }),
 
+// Quên mật khẩu
+  forgotPassword: (email) => request("/auth/forgot-password", { method: "POST", body: JSON.stringify({ email }) }),
+
+  // Đặt lại mật khẩu
+  resetPassword: (token, password) => request("/auth/reset-password", { method: "POST", body: JSON.stringify({ token, password }) }),
   // Dashboard & KPI
   getDashboard: () => request("/dashboard"),
   getThongBao: () => request("/thong-bao"),

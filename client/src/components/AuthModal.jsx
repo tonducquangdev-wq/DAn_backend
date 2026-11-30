@@ -13,9 +13,15 @@ export const AuthModal = () => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
-  const [loading, setLoading] = useState(false);
 
-  const { login, register } = useAuth();
+  const [loading, setLoading] = useState(false);
+  const [showForgot, setShowForgot] = useState(false);
+  const [forgotEmail, setForgotEmail] = useState("");
+  const [forgotLoading, setForgotLoading] = useState(false);
+  const [forgotError, setForgotError] = useState("");
+  const [forgotSuccess, setForgotSuccess] = useState("");
+
+  const { login, register, forgotPassword } = useAuth();
 
   const handleLoginSubmit = async (e) => {
     e.preventDefault();
@@ -84,6 +90,35 @@ export const AuthModal = () => {
     }
   };
 
+  const handleForgotSubmit = async (e) => {
+    e.preventDefault();
+    setForgotError("");
+    setForgotSuccess("");
+    if (!forgotEmail) {
+      setForgotError("Vui lòng nhập địa chỉ email");
+      return;
+    }
+    const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+    if (!emailRegex.test(forgotEmail.trim())) {
+      setForgotError("Email không đúng định dạng hợp lệ");
+      return;
+    }
+    setForgotLoading(true);
+    try {
+      const res = await forgotPassword(forgotEmail.trim());
+      if (!res.success) {
+        setForgotError(res.message || "Gửi yêu cầu thất bại");
+      } else {
+        setForgotSuccess(res.message || "Đã gửi link đặt lại mật khẩu đến email của bạn");
+        setForgotEmail("");
+      }
+    } catch (err) {
+      setForgotError("Có lỗi xảy ra: " + err.message);
+    } finally {
+      setForgotLoading(false);
+    }
+  };
+
   const toggleFlip = (targetLoginState) => {
     setError("");
     setIsLogin(targetLoginState);
@@ -113,6 +148,42 @@ export const AuthModal = () => {
               </div>
             )}
 
+            {showForgot ? (
+              <>
+                {forgotError && (
+                  <div className="neu-alert-error">⚠️ {forgotError}</div>
+                )}
+                {forgotSuccess && (
+                  <div className="neu-alert-success">✅ {forgotSuccess}</div>
+                )}
+                <form onSubmit={handleForgotSubmit} noValidate className="neu-form">
+                  <div className="neu-input-field">
+                    <input
+                      type="email"
+                      className="neu-input"
+                      placeholder="Địa chỉ Email"
+                      value={forgotEmail}
+                      onChange={(e) => setForgotEmail(e.target.value)}
+                      required
+                    />
+                  </div>
+                  <button type="submit" className="neu-submit-btn" disabled={forgotLoading}>
+                    {forgotLoading ? "Đang gửi..." : "Gửi link đặt lại"}
+                  </button>
+                  <button
+                    type="button"
+                    className="neu-link-btn"
+                    onClick={() => {
+                      setShowForgot(false);
+                      setForgotError("");
+                      setForgotSuccess("");
+                    }}
+                  >
+                    ← Quay lại đăng nhập
+                  </button>
+                </form>
+              </>
+            ) : (
             <form onSubmit={handleLoginSubmit} noValidate className="neu-form">
               <div className="neu-input-field">
                 <input
@@ -154,15 +225,18 @@ export const AuthModal = () => {
                   />
                   <span>Ghi nhớ đăng nhập</span>
                 </label>
-                <a href="#forgot" onClick={(e) => { e.preventDefault(); alert("Chức năng quên mật khẩu đang phát triển"); }} className="neu-forgot-link">
-                  Quên mật khẩu?
-                </a>
+
+   <a href="#forgot" onClick={() => setShowForgot(!showForgot)} className="neu-forgot-link">
+     Quên mật khẩu?
+   </a>
+
               </div>
 
               <button type="submit" className="neu-submit-btn" disabled={loading}>
                 {loading ? "Đang xử lý..." : "Đăng Nhập"}
               </button>
             </form>
+            )}
 
             <div className="panel-footer">
               <span>Chưa có tài khoản?</span>
