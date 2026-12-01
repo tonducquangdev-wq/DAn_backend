@@ -1603,9 +1603,6 @@ export const CalendarView = () => {
                   <h5 className="dme-empty-title fw-bold mb-1">
                     Chưa có sự kiện nào trong ngày này
                   </h5>
-                  <p className="dme-empty-desc small mb-0" style={{ maxWidth: "320px", margin: "0 auto", lineHeight: 1.5 }}>
-                    Bấm <strong>"Thêm Sự Kiện"</strong> bên dưới để lên kế hoạch học tập, tập luyện hoặc công việc nhé!
-                  </p>
                 </div>
               ) : (
                 <div className="d-flex flex-column gap-3.5">
@@ -1711,12 +1708,6 @@ export const CalendarView = () => {
                           )}
                         </div>
 
-                        {/* Ghi chú mô tả */}
-                        {ev.mo_ta && (
-                          <div className="dme-note">
-                            <i className="bi bi-stickies"></i> {ev.mo_ta}
-                          </div>
-                        )}
                       </div>
                     );
                   })}

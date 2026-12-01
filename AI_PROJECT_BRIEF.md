@@ -704,7 +704,7 @@ Giữ nguyên logic `toggleTheme` và `logout`.
    - **Thông tin trình bày gọn**: pill loại sự kiện (icon Bootstrap `bi-book`/… thay emoji), pill lặp lại + chuông thông báo, chip thời gian/địa điểm dạng lõm (`dme-meta-chip`), ghi chú lõm 3 dòng (`dme-note`).
    - **Header modal**: icon tile, số liệu "X sự kiện", ngày, nút X bo tròn; footer 2 nút Neumorphism (Đóng mờ / Thêm Sự Kiện gradient).
    - **Trạng thái trống**: icon ly cà phê + mô tả khuyến khích thêm sự kiện.
-   - Hỗ trợ đầy đủ Dark Mode qua biến CSS `--neu-bg/--neu-shadow-dark/--neu-inset-*`; `vite build` thành công (47 modules, 0 lỗi).
+   - **Thu gọn nút & pills**: nút thao tác (chuông/sửa/xóa) xuống 32×32px bo góc 10px, gap 6px; 2 nút footer (Đóng / Thêm Sự Kiện) padding 6px 12px, font-size 0.85rem, không còn dính viền 2 bên; pill loại sự kiện & chip giờ/địa điểm giảm padding/font-size nhỏ hơn để không gây rối mắt; `vite build` thành công (47 modules, 0 lỗi).
 
 
  * **11/27/2026** — **Thiết kế lại ô \"Giờ & Ngày học\" + xóa tín chỉ trong `client/src/views/StudyGpaView.jsx` + `client/src/index.css` (Neumorphism):**
@@ -715,3 +715,10 @@ Giữ nguyên logic `toggleTheme` và `logout`.
  * **11/27/2026** — Bỏ thanh tab "Danh Sách Dự Án & Tasks / Setup Lịch Làm & Lương Part-time" trong `client/src/views/ProjectsView.jsx`: trang mặc định chỉ hiển thị danh sách dự án; click vào thẻ dự án mới mở màn hình chi tiết (Tasks của dự án + KPI lương + bảng ca làm lọc theo dự án qua `GET /api/ca-lam-viec?du_an_id=<id>`), có nút "← Quay lại danh sách dự án". Đã xóa CSS `.project-nav-tabs-bar`/`.project-nav-tab-btn` trong `client/src/index.css`. `vite build` thành công (47 modules, 0 lỗi).
 
 * **11/30/2026** — Sửa responsive Calendar mobile (`CalendarView.jsx` + `index.css`): khôi phục bộ lọc filter pills (Tất cả/Học tập/Tập luyện/Deadline/Cá nhân/Công việc) ở desktop header và week card mobile; xóa nút "HOC" (`event-corner-badge`) che nội dung sự kiện trên mobile; `vite build` thành công (48 modules, 0 lỗi).
+
+* **12/01/2026** — Fix tràn Topbar trên mobile (phương án A): Thu gọn 3 nhóm.
+   - `client/src/components/Topbar.jsx`: title thêm `text-truncate` + `max-width` ngắn hơn mobile; avatar nhỏ hơn; ẩn chữ "Thoát" trên mobile bằng `d-none d-sm-inline`; nút chuyển đổi chế độ Sáng/Tối đã di chuyển vào phần cài đặt (thay vì hiển thị trực tiếp trên thanh trên cùng).
+   - `client/src/styles/dashboard.css`: thêm media query `@media (max-width: 991.98px)` giảm padding `.top-header`, nhỏ font `.topbar-title`, thu nhỏ `.user-avatar`, giảm padding nút Admin/Logout trong `.header-actions`.
+   - `client/src/App.jsx`: nút "Thoát" logout ẩn chữ trên mobile bằng `d-none d-sm-inline`; nút Admin đã ẩn chữ trên mobile. Nút theme toggle (Dark/Light) giờ chỉ hiển thị ở Modal Cài Đặt & Dropdown phần quyền (ProfileModal & dropdown Topbar).
+* **12/01/2026** — Đồng bộ nút Dark/Light Mode trong `client/src/components/ProfileModal.jsx` (phần Cài Đặt Hệ Thống): thay nút `btn-secondary` cũ bằng **pill slider Neumorphism** 44×24px, viên bi 18×18px trượt trái/phải (`left: 2px` ↔ `20px`), nền `var(--neu-bg)`, viền `var(--border-color)`, shadow inset, icon `bi-moon-stars-fill` / `bi-sun-fill`; giữ nguyên logic `toggleTheme`.
+

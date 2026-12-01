@@ -4,6 +4,8 @@ import { useAuth } from "../context/AuthContext";
 export const Topbar = ({ activeTab, setActiveTab, setMobileOpen }) => {
   const { user, logout, theme, toggleTheme } = useAuth();
 
+  // Ẩn nút theme toggle trên topbar — chỉ giữ trong dropdown profile & ProfileModal
+
   const titleMap = {
     calendar: "Lịch Cá Nhân & Sự Kiện",
     projects: "Công Việc & Dự Án",
@@ -40,7 +42,7 @@ export const Topbar = ({ activeTab, setActiveTab, setMobileOpen }) => {
         )}
 
         <div className="page-title-box d-flex align-items-center gap-2">
-          <h5 className="fw-bold topbar-title mb-0">{title}</h5>
+          <h5 className="fw-bold topbar-title mb-0 text-truncate">{title}</h5>
         </div>
       </div>
 
@@ -54,52 +56,6 @@ export const Topbar = ({ activeTab, setActiveTab, setMobileOpen }) => {
 
       {/* RIGHT: THEME TOGGLE & USER PROFILE */}
       <div className="topbar-right header-actions d-flex align-items-center gap-2 gap-sm-3">
-        {/* Theme toggle button */}
-        <button
-          className="d-flex align-items-center p-0"
-          onClick={toggleTheme}
-          title={`Chuyển sang ${theme === "dark" ? "Light Mode ☀️" : "Dark Mode 🌙"}`}
-          style={{ background: "transparent", border: "none" }}
-        >
-          <div
-            style={{
-              width: "56px",
-              height: "28px",
-              borderRadius: "9999px",
-              position: "relative",
-              background: "var(--neu-bg)",
-              border: "1px solid var(--border-color)",
-              boxShadow:
-                "inset 2px 2px 4px var(--neu-inset-dark), inset -2px -2px 4px var(--neu-inset-light)",
-              transition: "background 0.3s ease"
-            }}
-          >
-            <div
-              style={{
-                position: "absolute",
-                top: "50%",
-                left: "3px",
-                width: "22px",
-                height: "22px",
-                borderRadius: "50%",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                background: theme === "dark" ? "#fbbf24" : "#6366f1",
-                boxShadow:
-                  "2px 2px 6px var(--neu-shadow-dark), -2px -2px 6px var(--neu-shadow-light)",
-                transform: `translate(${theme === "dark" ? "28px" : "0px"}, -50%)`,
-                transition: "transform 300ms ease-out, background 300ms ease"
-              }}
-            >
-              <i
-                className={theme === "dark" ? "bi bi-sun-fill" : "bi bi-moon-stars-fill"}
-                style={{ fontSize: "12px", color: "#ffffff", lineHeight: 1 }}
-              />
-            </div>
-          </div>
-        </button>
-
         {/* User Profile */}
         <div className="user-profile dropdown">
           <button
@@ -183,7 +139,7 @@ export const Topbar = ({ activeTab, setActiveTab, setMobileOpen }) => {
                 }}
               >
                 <i className="bi bi-box-arrow-right" style={{ fontSize: "16px" }}></i>
-                <span style={{ fontSize: "0.85rem", fontWeight: 600, whiteSpace: "nowrap" }}>Thoát</span>
+                <span className="d-none d-sm-inline" style={{ fontSize: "0.85rem", fontWeight: 600, whiteSpace: "nowrap" }}>Thoát</span>
               </button>
             </li>
           </ul>

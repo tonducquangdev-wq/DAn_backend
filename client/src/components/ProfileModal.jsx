@@ -4,20 +4,13 @@ import { useAuth } from "../context/AuthContext";
 import { api } from "../services/api";
 import {
   LEAD_TIME_OPTIONS,
-  formatLeadTime,
   playNotificationSound,
   requestBrowserNotificationPermission
 } from "../services/notificationService";
 import { PushNotificationManager } from "./PushNotificationManager";
 import { DailyBriefingSettings } from "./DailyBriefingSettings";
 
-const EVENT_CATEGORIES = {
-  "hoc-tap": { label: "Học tập", icon: "📚", color: "#3b82f6" },
-  "tap-luyen": { label: "Tập luyện", icon: "🏋️", color: "#10b981" },
-  "deadline": { label: "Deadline", icon: "⏰", color: "#f59e0b" },
-  "ca-nhan": { label: "Cá nhân", icon: "☕", color: "#8b5cf6" },
-  "cong-viec": { label: "Công việc", icon: "💼", color: "#6366f1" }
-};
+
 
 export const ProfileModal = ({ show, onClose, onOpenDangKyExpert }) => {
   const { user, setUser, theme, toggleTheme, logout } = useAuth();
@@ -36,12 +29,7 @@ export const ProfileModal = ({ show, onClose, onOpenDangKyExpert }) => {
   const [notifyLeadTime, setNotifyLeadTime] = useState(15);
   const [updatingNotify, setUpdatingNotify] = useState(false);
 
-  // Danh Sách Sự Kiện & Quản Lý Từng Sự Kiện
-  const [userEvents, setUserEvents] = useState([]);
-  const [loadingEvents, setLoadingEvents] = useState(false);
-  const [searchEventQuery, setSearchEventQuery] = useState("");
-  const [filterCategory, setFilterCategory] = useState("all");
-  const [actionEventId, setActionEventId] = useState(null);
+
 
   // Form Đổi Mật Khẩu
   const [currentPassword, setCurrentPassword] = useState("");
@@ -54,20 +42,7 @@ export const ProfileModal = ({ show, onClose, onOpenDangKyExpert }) => {
   // Thông báo phản hồi
   const [statusMsg, setStatusMsg] = useState({ type: "", text: "" });
 
-  // Nạp danh sách sự kiện từ backend
-  const loadUserEvents = async () => {
-    setLoadingEvents(true);
-    try {
-      const res = await api.getSuKien();
-      if (res.success && Array.isArray(res.data)) {
-        setUserEvents(res.data);
-      }
-    } catch (err) {
-      console.warn("Lỗi nạp sự kiện:", err);
-    } finally {
-      setLoadingEvents(false);
-    }
-  };
+
 
   // Đồng bộ thông tin khi mở modal hoặc user thay đổi
   useEffect(() => {
@@ -84,12 +59,7 @@ export const ProfileModal = ({ show, onClose, onOpenDangKyExpert }) => {
     }
   }, [show, user]);
 
-  // Nạp sự kiện khi chuyển sang tab notifications
-  useEffect(() => {
-    if (show && activeTab === "notifications") {
-      loadUserEvents();
-    }
-  }, [show, activeTab]);
+
 
   // Đóng bằng phím ESC
   useEffect(() => {
@@ -150,104 +120,7 @@ export const ProfileModal = ({ show, onClose, onOpenDangKyExpert }) => {
     }
   };
 
-  // Bật/tắt thông báo cho từng sự kiện
-  const handleToggleEventNotification = async (event) => {
-    const nextStatus = !(event.bat_thong_bao !== false);
-    setActionEventId(event._id);
 
-    // Cập nhật lạc quan (Optimistic update)
-    setUserEvents((prev) =>
-      prev.map((ev) => (ev._id === event._id ? { ...ev, bat_thong_bao: nextStatus } : ev))
-    );
-
-    try {
-      const res = await api.updateSuKien(event._id, {
-        bat_thong_bao: nextStatus,
-        thoi_gian_nhac_truoc: event.thoi_gian_nhac_truoc !== undefined ? Number(event.thoi_gian_nhac_truoc) : 15
-      });
-      if (!res.success) {
-        // Rollback nếu lỗi
-        setUserEvents((prev) =>
-          prev.map((ev) => (ev._id === event._id ? { ...ev, bat_thong_bao: !nextStatus } : ev))
-        );
-        setStatusMsg({ type: "error", text: "⚠️ " + (res.message || "Không thể cập nhật sự kiện") });
-      } else {
-        setStatusMsg({
-          type: "success",
-          text: nextStatus
-            ? `🔔 Đã bật thông báo cho: "${event.tieu_de}"`
-            : `🔕 Đã tắt thông báo cho: "${event.tieu_de}"`
-        });
-      }
-    } catch (err) {
-      setUserEvents((prev) =>
-        prev.map((ev) => (ev._id === event._id ? { ...ev, bat_thong_bao: !nextStatus } : ev))
-      );
-      setStatusMsg({ type: "error", text: "⚠️ Lỗi kết nối: " + err.message });
-    } finally {
-      setActionEventId(null);
-    }
-  };
-
-  // Đổi số phút nhắc trước cho từng sự kiện
-  const handleChangeEventLeadTime = async (event, newMinutes) => {
-    const minutes = Number(newMinutes);
-    setActionEventId(event._id);
-
-    // Cập nhật lạc quan
-    setUserEvents((prev) =>
-      prev.map((ev) =>
-        ev._id === event._id ? { ...ev, thoi_gian_nhac_truoc: minutes, bat_thong_bao: true } : ev
-      )
-    );
-
-    try {
-      const res = await api.updateSuKien(event._id, {
-        thoi_gian_nhac_truoc: minutes,
-        bat_thong_bao: true
-      });
-      if (res.success) {
-        setStatusMsg({
-          type: "success",
-          text: `⏰ Đã đặt nhắc trước ${formatLeadTime(minutes)} cho "${event.tieu_de}"!`
-        });
-      } else {
-        setStatusMsg({ type: "error", text: "⚠️ " + (res.message || "Lỗi cập nhật thời gian") });
-      }
-    } catch (err) {
-      setStatusMsg({ type: "error", text: "⚠️ Lỗi kết nối: " + err.message });
-    } finally {
-      setActionEventId(null);
-    }
-  };
-
-  // Bật tất cả hoặc Tắt tất cả thông báo
-  const handleBatchToggleAll = async (targetStatus) => {
-    if (userEvents.length === 0) return;
-    setStatusMsg({ type: "", text: "" });
-    setLoadingEvents(true);
-
-    try {
-      await Promise.all(
-        userEvents.map((ev) =>
-          api.updateSuKien(ev._id, {
-            bat_thong_bao: targetStatus,
-            thoi_gian_nhac_truoc: ev.thoi_gian_nhac_truoc !== undefined ? ev.thoi_gian_nhac_truoc : 15
-          })
-        )
-      );
-
-      setUserEvents((prev) => prev.map((ev) => ({ ...ev, bat_thong_bao: targetStatus })));
-      setStatusMsg({
-        type: "success",
-        text: targetStatus ? "🔔 Đã bật thông báo cho tất cả sự kiện!" : "🔕 Đã tắt thông báo cho tất cả sự kiện!"
-      });
-    } catch (err) {
-      setStatusMsg({ type: "error", text: "⚠️ Lỗi thực thi hàng loạt: " + err.message });
-    } finally {
-      setLoadingEvents(false);
-    }
-  };
 
   // Xử lý Đổi Mật Khẩu
   const handleChangePassword = async (e) => {
@@ -285,17 +158,7 @@ export const ProfileModal = ({ show, onClose, onOpenDangKyExpert }) => {
     }
   };
 
-  // Lọc danh sách sự kiện
-  const filteredEvents = userEvents.filter((ev) => {
-    const matchesSearch =
-      !searchEventQuery.trim() ||
-      (ev.tieu_de && ev.tieu_de.toLowerCase().includes(searchEventQuery.toLowerCase())) ||
-      (ev.dia_diem && ev.dia_diem.toLowerCase().includes(searchEventQuery.toLowerCase()));
-    const matchesCategory = filterCategory === "all" || ev.loai_su_kien === filterCategory;
-    return matchesSearch && matchesCategory;
-  });
 
-  const activeNotifCount = userEvents.filter((ev) => ev.bat_thong_bao !== false).length;
 
   return (
     <div className="modal-overlay" onClick={onClose} style={{ zIndex: 10050 }}>
@@ -655,14 +518,48 @@ export const ProfileModal = ({ show, onClose, onOpenDangKyExpert }) => {
                   {theme === "dark" ? "Chế độ ban đêm 🌙" : "Chế độ ban ngày ☀️"}
                 </div>
               </div>
-              <button
-                type="button"
-                className="btn-secondary"
+              <div
                 onClick={toggleTheme}
-                style={{ padding: "6px 14px", fontSize: "0.82rem" }}
+                style={{ cursor: "pointer", marginTop: "6px", display: "flex", alignItems: "center" }}
               >
-                {theme === "dark" ? "☀️ Sang Sáng" : "🌙 Sang Tối"}
-              </button>
+                <div
+                  style={{
+                    width: "44px",
+                    height: "24px",
+                    borderRadius: "9999px",
+                    position: "relative",
+                    background: "var(--neu-bg)",
+                    border: "1px solid var(--border-color)",
+                    boxShadow:
+                      "inset 2px 2px 4px var(--neu-inset-dark), inset -2px -2px 4px var(--neu-inset-light)",
+                    transition: "background 0.3s ease"
+                  }}
+                >
+                  <div
+                    style={{
+                      position: "absolute",
+                      top: "50%",
+                      left: theme === "dark" ? "20px" : "2px",
+                      width: "18px",
+                      height: "18px",
+                      borderRadius: "50%",
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      background: theme === "dark" ? "#fbbf24" : "#6366f1",
+                      boxShadow:
+                        "2px 2px 6px var(--neu-shadow-dark), -2px -2px 6px var(--neu-shadow-light)",
+                      transform: "translateY(-50%)",
+                      transition: "transform 300ms ease-out, background 300ms ease"
+                    }}
+                  >
+                    <i
+                      className={theme === "dark" ? "bi bi-sun-fill" : "bi bi-moon-stars-fill"}
+                      style={{ fontSize: "10px", color: "#ffffff", lineHeight: 1 }}
+                    />
+                  </div>
+                </div>
+              </div>
             </div>
 
             {/* Đăng xuất tài khoản */}
@@ -903,273 +800,6 @@ export const ProfileModal = ({ show, onClose, onOpenDangKyExpert }) => {
                 >
                   {updatingNotify ? "⏳ Đang lưu..." : "💾 Lưu Cài Đặt Chung"}
                 </button>
-              </div>
-            </div>
-
-            {/* Phân vùng 2: Danh sách sự kiện & Bật/Tắt từng sự kiện */}
-            <div style={{ marginBottom: "14px" }}>
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "10px", flexWrap: "wrap", gap: "8px" }}>
-                <div>
-                  <div style={{ fontWeight: 800, fontSize: "0.95rem", color: "var(--text-main)" }}>
-                    📅 Danh Sách Sự Kiện & Tùy Chọn Nhắc Nhở ({filteredEvents.length})
-                  </div>
-                  <div style={{ fontSize: "0.75rem", color: "var(--text-muted)" }}>
-                    Đang bật thông báo cho <strong>{activeNotifCount}</strong> / {userEvents.length} sự kiện
-                  </div>
-                </div>
-
-                {/* Nút bật/tắt tất cả */}
-                <div style={{ display: "flex", gap: "6px" }}>
-                  <button
-                    type="button"
-                    onClick={() => handleBatchToggleAll(true)}
-                    disabled={loadingEvents || userEvents.length === 0}
-                    style={{
-                      padding: "4px 10px",
-                      fontSize: "0.75rem",
-                      fontWeight: 700,
-                      borderRadius: "6px",
-                      border: "1px solid #10b981",
-                      background: "rgba(16, 185, 129, 0.1)",
-                      color: "#10b981",
-                      cursor: "pointer"
-                    }}
-                    title="Bật thông báo cho toàn bộ sự kiện"
-                  >
-                    🔔 Bật tất cả
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => handleBatchToggleAll(false)}
-                    disabled={loadingEvents || userEvents.length === 0}
-                    style={{
-                      padding: "4px 10px",
-                      fontSize: "0.75rem",
-                      fontWeight: 700,
-                      borderRadius: "6px",
-                      border: "1px solid var(--border-color)",
-                      background: "var(--neu-bg)",
-                      color: "var(--text-muted)",
-                      cursor: "pointer"
-                    }}
-                    title="Tắt thông báo cho toàn bộ sự kiện"
-                  >
-                    🔕 Tắt tất cả
-                  </button>
-                </div>
-              </div>
-
-              {/* Tìm kiếm & Lọc theo loại */}
-              <div style={{ display: "flex", gap: "8px", marginBottom: "12px", flexWrap: "wrap" }}>
-                <input
-                  type="text"
-                  value={searchEventQuery}
-                  onChange={(e) => setSearchEventQuery(e.target.value)}
-                  placeholder="🔍 Tìm kiếm sự kiện..."
-                  style={{
-                    flex: "1 1 200px",
-                    padding: "6px 12px",
-                    fontSize: "0.82rem",
-                    borderRadius: "8px",
-                    border: "1px solid var(--border-color)"
-                  }}
-                />
-
-                <select
-                  value={filterCategory}
-                  onChange={(e) => setFilterCategory(e.target.value)}
-                  style={{
-                    padding: "6px 10px",
-                    fontSize: "0.82rem",
-                    borderRadius: "8px",
-                    border: "1px solid var(--border-color)",
-                    background: "var(--card-bg)",
-                    color: "var(--text-main)"
-                  }}
-                >
-                  <option value="all">Tất cả danh mục</option>
-                  <option value="hoc-tap">📚 Học tập</option>
-                  <option value="tap-luyen">🏋️ Tập luyện</option>
-                  <option value="deadline">⏰ Deadline</option>
-                  <option value="ca-nhan">☕ Cá nhân</option>
-                  <option value="cong-viec">💼 Công việc</option>
-                </select>
-              </div>
-
-              {/* Danh sách thẻ sự kiện */}
-              <div
-                style={{
-                  maxHeight: "360px",
-                  overflowY: "auto",
-                  display: "flex",
-                  flexDirection: "column",
-                  gap: "10px",
-                  paddingRight: "4px"
-                }}
-              >
-                {loadingEvents ? (
-                  <div style={{ textAlign: "center", padding: "30px", color: "var(--text-muted)", fontSize: "0.85rem" }}>
-                    ⏳ Đang nạp danh sách sự kiện...
-                  </div>
-                ) : filteredEvents.length === 0 ? (
-                  <div
-                    style={{
-                      textAlign: "center",
-                      padding: "26px",
-                      background: "var(--neu-bg)",
-                      borderRadius: "14px",
-                      color: "var(--text-muted)",
-                      fontSize: "0.85rem"
-                    }}
-                  >
-                    {userEvents.length === 0
-                      ? "Bạn chưa có sự kiện nào trong hệ thống. Hãy tạo sự kiện mới ở trang Lịch!"
-                      : "Không tìm thấy sự kiện phù hợp với bộ lọc."}
-                  </div>
-                ) : (
-                  filteredEvents.map((ev) => {
-                    const cat = EVENT_CATEGORIES[ev.loai_su_kien] || { label: "Khác", icon: "📌", color: "#3b82f6" };
-                    const isEnabled = ev.bat_thong_bao !== false;
-                    const leadMin = ev.thoi_gian_nhac_truoc !== undefined ? ev.thoi_gian_nhac_truoc : 15;
-                    const isActing = actionEventId === ev._id;
-
-                    return (
-                      <div
-                        key={ev._id}
-                        style={{
-                          background: "var(--card-bg)",
-                          border: `1px solid ${isEnabled ? "rgba(16, 185, 129, 0.3)" : "var(--border-color)"}`,
-                          borderLeft: `4px solid ${ev.mau_sac || cat.color}`,
-                          borderRadius: "12px",
-                          padding: "12px 14px",
-                          transition: "all 0.2s ease",
-                          boxShadow: isEnabled ? "0 2px 8px rgba(16, 185, 129, 0.08)" : "none"
-                        }}
-                      >
-                        {/* Hàng trên: Badge, Tiêu đề, Trạng thái */}
-                        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: "10px", marginBottom: "6px" }}>
-                          <div style={{ minWidth: 0, flex: 1 }}>
-                            <div style={{ display: "flex", alignItems: "center", gap: "6px", marginBottom: "4px" }}>
-                              <span
-                                style={{
-                                  fontSize: "0.72rem",
-                                  padding: "2px 6px",
-                                  borderRadius: "4px",
-                                  background: "rgba(0,0,0,0.06)",
-                                  color: "var(--text-muted)",
-                                  fontWeight: 600
-                                }}
-                              >
-                                {cat.icon} {cat.label}
-                              </span>
-                              <span style={{ fontSize: "0.75rem", color: "var(--text-muted)" }}>
-                                🕒 {new Date(ev.thoi_gian_bat_dau).toLocaleString("vi-VN", { dateStyle: "short", timeStyle: "short" })}
-                              </span>
-                            </div>
-
-                            <div style={{ fontWeight: 800, fontSize: "0.92rem", color: "var(--text-main)", lineHeight: 1.3 }}>
-                              {ev.tieu_de}
-                            </div>
-                            {ev.dia_diem && (
-                              <div style={{ fontSize: "0.75rem", color: "var(--text-muted)", marginTop: "2px" }}>
-                                📍 {ev.dia_diem}
-                              </div>
-                            )}
-                          </div>
-
-                          {/* Toggle switch bật/tắt riêng sự kiện này */}
-                          <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-end", gap: "4px" }}>
-                            <label style={{ cursor: "pointer", position: "relative", display: "inline-block", width: "42px", height: "22px", margin: 0 }}>
-                              <input
-                                type="checkbox"
-                                checked={isEnabled}
-                                disabled={isActing}
-                                onChange={() => handleToggleEventNotification(ev)}
-                                style={{ opacity: 0, width: 0, height: 0 }}
-                              />
-                              <span
-                                style={{
-                                  position: "absolute",
-                                  cursor: "pointer",
-                                  top: 0,
-                                  left: 0,
-                                  right: 0,
-                                  bottom: 0,
-                                  backgroundColor: isEnabled ? "#10b981" : "#cbd5e1",
-                                  transition: "0.3s",
-                                  borderRadius: "22px"
-                                }}
-                              >
-                                <span
-                                  style={{
-                                    position: "absolute",
-                                    content: '""',
-                                    height: "16px",
-                                    width: "16px",
-                                    left: isEnabled ? "22px" : "3px",
-                                    bottom: "3px",
-                                    backgroundColor: "white",
-                                    transition: "0.3s",
-                                    borderRadius: "50%",
-                                    boxShadow: "0 2px 4px rgba(0,0,0,0.2)"
-                                  }}
-                                />
-                              </span>
-                            </label>
-                            <span
-                              style={{
-                                fontSize: "0.7rem",
-                                fontWeight: 700,
-                                color: isEnabled ? "#10b981" : "var(--text-muted)"
-                              }}
-                            >
-                              {isEnabled ? "🔔 Bật" : "🔕 Tắt"}
-                            </span>
-                          </div>
-                        </div>
-
-                        {/* Hàng dưới: Lựa chọn thời gian nhắc trước */}
-                        <div
-                          style={{
-                            display: "flex",
-                            alignItems: "center",
-                            justifyContent: "space-between",
-                            gap: "8px",
-                            marginTop: "8px",
-                            paddingTop: "8px",
-                            borderTop: "1px dashed var(--border-color)",
-                            fontSize: "0.78rem"
-                          }}
-                        >
-                          <span style={{ color: isEnabled ? "var(--text-main)" : "var(--text-muted)", fontWeight: 600 }}>
-                            {isEnabled ? "⏰ Nhắc trước:" : "💤 Nhắc nhở đang tắt:"}
-                          </span>
-
-                          <select
-                            value={leadMin}
-                            disabled={!isEnabled || isActing}
-                            onChange={(e) => handleChangeEventLeadTime(ev, e.target.value)}
-                            style={{
-                              padding: "4px 8px",
-                              fontSize: "0.75rem",
-                              borderRadius: "6px",
-                              border: "1px solid var(--border-color)",
-                              background: isEnabled ? "var(--card-bg)" : "rgba(0,0,0,0.04)",
-                              color: isEnabled ? "var(--text-main)" : "var(--text-muted)",
-                              cursor: isEnabled ? "pointer" : "not-allowed"
-                            }}
-                          >
-                            {LEAD_TIME_OPTIONS.map((opt) => (
-                              <option key={opt.value} value={opt.value}>
-                                {opt.label}
-                              </option>
-                            ))}
-                          </select>
-                        </div>
-                      </div>
-                    );
-                  })
-                )}
               </div>
             </div>
 

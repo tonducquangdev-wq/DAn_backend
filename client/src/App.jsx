@@ -299,54 +299,8 @@ function MainApp() {
 
           {/* Icon Chuông Thông Báo đã được ẩn theo yêu cầu */}
 
-          <button
-            id="header-theme-toggle"
-            className="d-flex align-items-center p-0"
-            onClick={toggleTheme}
-            title={theme === "dark" ? "Chuyển sang Giao diện Sáng (Light)" : "Chuyển sang Giao diện Tối (Dark)"}
-            aria-label="Toggle theme"
-            style={{ background: "transparent", border: "none" }}
-          >
-            <div
-              style={{
-                width: "56px",
-                height: "28px",
-                borderRadius: "9999px",
-                position: "relative",
-                background: "var(--neu-bg)",
-                border: "1px solid var(--border-color)",
-                boxShadow:
-                  "inset 2px 2px 4px var(--neu-inset-dark), inset -2px -2px 4px var(--neu-inset-light)",
-                transition: "background 0.3s ease"
-              }}
-            >
-              <div
-                style={{
-                  position: "absolute",
-                  top: "50%",
-                  left: "3px",
-                  width: "22px",
-                  height: "22px",
-                  borderRadius: "50%",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  background: theme === "dark" ? "#fbbf24" : "#6366f1",
-                  boxShadow:
-                    "2px 2px 6px var(--neu-shadow-dark), -2px -2px 6px var(--neu-shadow-light)",
-                  transform: `translate(${theme === "dark" ? "28px" : "0px"}, -50%)`,
-                  transition: "transform 300ms ease-out, background 300ms ease"
-                }}
-              >
-                <i
-                  className={theme === "dark" ? "bi bi-sun-fill" : "bi bi-moon-stars-fill"}
-                  style={{ fontSize: "12px", color: "#ffffff", lineHeight: 1 }}
-                />
-              </div>
-            </div>
-          </button>
 
-          {/* Nút Đăng xuất tiện lợi trên Mobile & Header */}
+
           <button
             id="header-logout-btn"
             className="d-flex align-items-center gap-2 border-0 cursor-pointer"
@@ -385,7 +339,7 @@ function MainApp() {
             }}
           >
             <i className="bi bi-box-arrow-right" style={{ fontSize: "16px" }}></i>
-            <span style={{ fontSize: "0.85rem", fontWeight: 600, whiteSpace: "nowrap" }}>Thoát</span>
+            <span className="d-none d-sm-inline" style={{ fontSize: "0.85rem", fontWeight: 600, whiteSpace: "nowrap" }}>Thoát</span>
           </button>
           <div
             className="d-none d-md-flex align-items-center gap-2"
