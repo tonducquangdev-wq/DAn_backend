@@ -74,6 +74,32 @@ export const AdminDashboardView = ({ onBackToApp }) => {
     }
   };
 
+  // Admin: Cấp lại mật khẩu cho user khác (Reset password trực tiếp)
+  const handleResetPassword = async (targetUser) => {
+    const newPassword = window.prompt(
+      `Nhập mật khẩu mới cho tài khoản của "${targetUser.name}" (tối thiểu 6 ký tự):`
+    );
+    if (!newPassword) return;
+
+    if (newPassword.length < 6) {
+      showToast("error", "Mật khẩu mới phải có ít nhất 6 ký tự!");
+      return;
+    }
+
+    try {
+      const res = await api.resetAdminUserPassword(targetUser._id, newPassword);
+      if (res.success) {
+        showToast("success", `Đã cấp lại mật khẩu cho ${targetUser.name} thành công!`);
+        fetchUsers();
+        fetchStats();
+      } else {
+        showToast("error", res.message || "Lỗi cấp lại mật khẩu");
+      }
+    } catch (e) {
+      showToast("error", "Lỗi kết nối máy chủ");
+    }
+  };
+
   // Thông báo Toast nhanh
   const [toastMsg, setToastMsg] = useState({ type: "", text: "" });
 
@@ -1845,14 +1871,24 @@ export const AdminDashboardView = ({ onBackToApp }) => {
             {/* Modal Actions */}
             <div style={{ display: "flex", justifyContent: "flex-end", gap: "8px", marginTop: "1.2rem", paddingTop: "1rem", borderTop: "1px solid var(--border-color)" }}>
               {userDataModal.user && userDataModal.user._id !== user?._id && (
-                <button
-                  type="button"
-                  onClick={() => handleToggleBan(userDataModal.user)}
-                  className={`btn ${userDataModal.user?.status === "banned" ? "btn-outline-success" : "btn-outline-danger"}`}
-                  style={{ fontSize: "0.85rem", fontWeight: 700 }}
-                >
-                  {userDataModal.user?.status === "banned" ? "🔓 Mở Khóa Tài Khoản Này" : "🔒 Khóa Tài Khoản Này"}
-                </button>
+                <>
+                  <button
+                    type="button"
+                    onClick={() => handleResetPassword(userDataModal.user)}
+                    className="btn btn-warning"
+                    style={{ fontSize: "0.85rem", fontWeight: 700 }}
+                  >
+                    🔑 Cấp Lại Mật Khẩu
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleToggleBan(userDataModal.user)}
+                    className={`btn ${userDataModal.user?.status === "banned" ? "btn-outline-success" : "btn-outline-danger"}`}
+                    style={{ fontSize: "0.85rem", fontWeight: 700 }}
+                  >
+                    {userDataModal.user?.status === "banned" ? "🔓 Mở Khóa Tài Khoản Này" : "🔒 Khóa Tài Khoản Này"}
+                  </button>
+                </>
               )}
               <button
                 type="button"

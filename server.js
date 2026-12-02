@@ -79,6 +79,7 @@ app.get("/ping", (req, res) => res.status(200).send("OK"));
 // Route riêng cho Admin Portal (chỉ serve khi đúng ADMIN_PATH bí mật)
 app.get(ADMIN_PATH, (req, res) => {
     if (fs.existsSync(adminIndexPath)) {
+        res.set("Content-Type", "text/html; charset=utf-8");
         return res.sendFile(adminIndexPath);
     }
     return res.status(404).json({ success: false, message: "Admin frontend not found" });
@@ -108,6 +109,7 @@ if (fs.existsSync(clientDistPath)) {
 app.get("/", (req, res) => {
     const indexPath = path.join(clientDistPath, "index.html");
     if (fs.existsSync(indexPath)) {
+        res.set("Content-Type", "text/html; charset=utf-8");
         return res.sendFile(indexPath);
     }
     res.json({
@@ -122,6 +124,7 @@ app.use((req, res, next) => {
     if (req.method === "GET" && !req.path.startsWith("/api") && !req.path.startsWith("/public") && req.path !== ADMIN_PATH) {
         const indexPath = path.join(clientDistPath, "index.html");
         if (fs.existsSync(indexPath)) {
+            res.set("Content-Type", "text/html; charset=utf-8");
             return res.sendFile(indexPath);
         }
     }

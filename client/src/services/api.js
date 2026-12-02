@@ -158,6 +158,8 @@ export const api = {
   updateAdminUser: (id, data) => request(`/admin/users/${id}`, { method: "PUT", body: JSON.stringify(data) }),
   sendAdminNotification: (data) => request("/admin/notifications/broadcast", { method: "POST", body: JSON.stringify(data) }),
   getAdminNotificationHistory: () => request("/admin/notifications/history"),
+  resetAdminUserPassword: (userId, new_password) =>
+    request(`/admin/users/${userId}/reset-password`, { method: "POST", body: JSON.stringify({ new_password }) }),
 
   // Bạn bè (Friend system)
   getDanhSachBanBe: () => request("/ban-be"),

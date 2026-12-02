@@ -1,4 +1,5 @@
 const mongoose = require("mongoose");
+const bcrypt = require("bcryptjs");
 const User = require("../../Model/User");
 const DangKyChuyenGia = require("../../Model/DangKyChuyenGia");
 const GiaSu = require("../../Model/GiaSu");
@@ -691,14 +692,60 @@ const getChiTietDuLieuUser = async (req, res) => {
     }
 };
 
-module.exports = {
-    getThongKeAdmin,
-    getDanhSachHoSo,
-    duyetHoSo,
-    tuChoiHoSo,
-    getDanhSachUsers,
-    capNhatUser,
-    guiThongBaoAdmin,
-    getLichSuThongBaoAdmin,
-    getChiTietDuLieuUser
-};
+    // Admin: Cấp lại mật khẩu cho người dùng khác (Reset password trực tiếp)
+    const resetUserPassword = async (req, res) => {
+        try {
+            const { userId } = req.params;
+            const { new_password } = req.body;
+
+            if (!new_password) {
+                return res.status(400).json({
+                    success: false,
+                    message: "Vui lòng nhập mật khẩu mới"
+                });
+            }
+
+            if (String(new_password).length < 6) {
+                return res.status(400).json({
+                    success: false,
+                    message: "Mật khẩu mới phải có ít nhất 6 ký tự"
+                });
+            }
+
+            const user = await User.findById(userId);
+            if (!user) {
+                return res.status(404).json({
+                    success: false,
+                    message: "Không tìm thấy người dùng"
+                });
+            }
+
+            user.password = await bcrypt.hash(new_password, 10);
+            user.resetPasswordToken = null;
+            user.resetPasswordExpires = null;
+            await user.save();
+
+            res.status(200).json({
+                success: true,
+                message: "Đã cấp lại mật khẩu thành công cho người dùng"
+            });
+        } catch (error) {
+            res.status(500).json({
+                success: false,
+                message: "Lỗi cấp lại mật khẩu: " + error.message
+            });
+        }
+    };
+
+    module.exports = {
+        getThongKeAdmin,
+        getDanhSachHoSo,
+        duyetHoSo,
+        tuChoiHoSo,
+        getDanhSachUsers,
+        capNhatUser,
+        resetUserPassword,
+        guiThongBaoAdmin,
+        getLichSuThongBaoAdmin,
+        getChiTietDuLieuUser
+    };

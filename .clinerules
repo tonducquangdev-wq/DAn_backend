@@ -2,7 +2,6 @@
 
 ## 1. Giao tiếp & Ngữ cảnh (Tiết kiệm Token)
 - **Ngôn ngữ:** Giải thích và lập kế hoạch bằng tiếng Việt ngắn gọn, đi thẳng vào trọng tâm (tối đa 3–4 gạch đầu dòng), không lan man.
-- **Phạm vi đọc:** Chỉ đọc đúng các file được gắn thẻ `@` hoặc trực tiếp liên quan đến lỗi/tính năng đang xử lý. Tuyệt đối không tự ý quét toàn bộ thư mục dự án.
 
 ## 2. Tư duy trước khi Code (Think Before Coding)
 - **Không đoán mò:** Nêu rõ các giả định trước khi làm. Nếu yêu cầu mơ hồ hoặc có nhiều hướng giải quyết, hãy hỏi lại ngắn gọn (tối đa 2–3 câu) và chỉ ra ưu/nhược điểm.

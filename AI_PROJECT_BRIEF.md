@@ -385,6 +385,7 @@ Bảng **trung tâm** — tất cả loại lịch trình đều ghi vào đây:
 | PUT | `/api/admin/users/:id` | Đổi role / Khóa-Mở tài khoản |
 | POST | `/api/admin/notifications/broadcast` | Broadcast thông báo (all/students/tutors/pts/single) |
 | GET | `/api/admin/notifications/history` | Lịch sử broadcast |
+| POST | `/api/admin/users/:id/reset-password` | Cấp lại mật khẩu cho bất kỳ user (admin nhập raw password, min 6 ký tự) |
 
 ### 8.11 Dashboard & Thông báo — `/api`
 | Method | Endpoint | Auth | Mô tả |
@@ -722,3 +723,14 @@ Giữ nguyên logic `toggleTheme` và `logout`.
    - `client/src/App.jsx`: nút "Thoát" logout ẩn chữ trên mobile bằng `d-none d-sm-inline`; nút Admin đã ẩn chữ trên mobile. Nút theme toggle (Dark/Light) giờ chỉ hiển thị ở Modal Cài Đặt & Dropdown phần quyền (ProfileModal & dropdown Topbar).
 * **12/01/2026** — Đồng bộ nút Dark/Light Mode trong `client/src/components/ProfileModal.jsx` (phần Cài Đặt Hệ Thống): thay nút `btn-secondary` cũ bằng **pill slider Neumorphism** 44×24px, viên bi 18×18px trượt trái/phải (`left: 2px` ↔ `20px`), nền `var(--neu-bg)`, viền `var(--border-color)`, shadow inset, icon `bi-moon-stars-fill` / `bi-sun-fill`; giữ nguyên logic `toggleTheme`.
 
+* **12/02/2026** — Thêm tính năng Admin cấp lại mật khẩu cho bất kỳ user:
+   - Backend: `POST /api/admin/users/:id/reset-password` trong `adminController.js` (`resetUserPassword`) + route trong `adminRouter.js`; validates `new_password` (required, min 6 ký tự), hash bằng `bcrypt.hash(new_password, 10)`, xóa `resetPasswordToken`/`resetPasswordExpires`, trả 200/400/404/500.
+   - Frontend API: `api.resetAdminUserPassword(userId, new_password)` trong `client/src/services/api.js`; method `resetAdminUserPassword` trong `client/src/context/AuthContext.jsx`.
+   - UI: nút "Cấp Lại MK" (🔑) trong bảng user desktop và card mobile (`client/src/views/AdminDashboardView.jsx`), gọi `window.prompt` nhập mật khẩu mới, toast thành công/lỗi, refresh danh sách sau khi thành công.
+
+* **12/02/2026** — **Fix lỗi hiển thị font chữ tiếng Việt (mojibake) trên Admin Portal:**
+   - `server.js`: Thêm `res.set("Content-Type", "text/html; charset=utf-8")` trước 3 lần `res.sendFile()` serve `client/dist/index.html` (route `ADMIN_PATH`, route `/`, và SPA fallback middleware). Trước đây Express `sendFile` không kèm charset, trình duyệt đọc sai mã hóa UTF-8 → hiển thị chữ bị lỗi font.
+
+ * **12/02/2026** — **Fix lệch múi giờ UTC vs +07:00 khi tạo lịch từ trang Học tập:**
+    - `Controller/api/monHocController.js`: bổ sung helper `toVnDateTime(dateStr, timeStr)` tạo ISO có offset `+07:00`; sửa `createMonHoc`/`updateMonHoc` dùng helper khi sinh `SuKien` (vòng lặp + fallback) thay vì `new Date(..., sH, sM, 0)` bị lệch theo giờ server; sửa `parseDueDates` thêm `+07:00` khi parse hạn nộp.
+    - `node --check Controller/api/monHocController.js` OK.

@@ -91,6 +91,13 @@ const formatDateInput = (date) => {
     return `${year}-${month}-${day}`;
 };
 
+// Helper xây dựng ISO datetime có offset +07:00 cho múi giờ Việt Nam
+// Ví dụ: toVnDateTime("2026-11-25", "07:30") => new Date("2026-11-25T07:30:00+07:00")
+const toVnDateTime = (dateStr, timeStr) => {
+    if (!dateStr || !timeStr) return new Date();
+    return new Date(`${dateStr}T${timeStr}:00+07:00`);
+};
+
 const getMonHocById = async (req, res) => {
     try {
         const { id } = req.params;
@@ -258,8 +265,9 @@ const createMonHoc = async (req, res) => {
                 const sessionRoom = session.phong_hoc || phong_hoc || "Chưa cập nhật";
                 const eventDesc = `Lớp học phần: ${ten_mon.trim()}\nGiảng viên: ${giang_vien || "Chưa cập nhật"}\nPhòng học: ${sessionRoom}${so_tin_chi ? `\nSố tín chỉ: ${so_tin_chi}` : ""}`;
 
-                const evStart = new Date(current.getFullYear(), current.getMonth(), current.getDate(), sH, sM, 0);
-                const evEnd = new Date(current.getFullYear(), current.getMonth(), current.getDate(), eH, eM, 0);
+                const dateStr = formatDateInput(current);
+                const evStart = toVnDateTime(dateStr, session.gio_bat_dau);
+                const evEnd = toVnDateTime(dateStr, session.gio_ket_thuc);
 
                 eventsToInsert.push({
                     user_id: req.user._id,
@@ -285,8 +293,9 @@ const createMonHoc = async (req, res) => {
             // sessionRoom & eventDesc tái tạo ở đây vì chưa có session trong trường hợp này
             const sessionRoom = phong_hoc || "Chưa cập nhật";
             const eventDesc = `Lớp học phần: ${ten_mon.trim()}\nGiảng viên: ${giang_vien || "Chưa cập nhật"}\nPhòng học: ${sessionRoom}${so_tin_chi ? `\nSố tín chỉ: ${so_tin_chi}` : ""}`;
-            const evStart = new Date(startDate.getFullYear(), startDate.getMonth(), startDate.getDate(), sH, sM, 0);
-            const evEnd = new Date(startDate.getFullYear(), startDate.getMonth(), startDate.getDate(), eH, eM, 0);
+            const dateStr = formatDateInput(startDate);
+            const evStart = toVnDateTime(dateStr, validStartHour);
+            const evEnd = toVnDateTime(dateStr, validEndHour);
             eventsToInsert.push({
                 user_id: req.user._id,
                 mon_hoc_id: monHoc._id,
@@ -395,8 +404,9 @@ const updateMonHoc = async (req, res) => {
                 const sessionRoom = session.phong_hoc || monHoc.phong_hoc || "Chưa cập nhật";
                 const eventDesc = `Lớp học phần: ${monHoc.ten_mon.trim()}\nGiảng viên: ${monHoc.giang_vien || "Chưa cập nhật"}\nPhòng học: ${sessionRoom}`;
 
-                const evStart = new Date(current.getFullYear(), current.getMonth(), current.getDate(), sH, sM, 0);
-                const evEnd = new Date(current.getFullYear(), current.getMonth(), current.getDate(), eH, eM, 0);
+                const dateStr = formatDateInput(current);
+                const evStart = toVnDateTime(dateStr, session.gio_bat_dau);
+                const evEnd = toVnDateTime(dateStr, session.gio_ket_thuc);
 
                 eventsToInsert.push({
                     user_id: req.user._id,
@@ -418,8 +428,9 @@ const updateMonHoc = async (req, res) => {
         }
 
         if (eventsToInsert.length === 0) {
-            const evStart = new Date(startDate.getFullYear(), startDate.getMonth(), startDate.getDate(), sH, sM, 0);
-            const evEnd = new Date(startDate.getFullYear(), startDate.getMonth(), startDate.getDate(), eH, eM, 0);
+            const dateStr = formatDateInput(startDate);
+            const evStart = toVnDateTime(dateStr, validStartHour);
+            const evEnd = toVnDateTime(dateStr, validEndHour);
             eventsToInsert.push({
                 user_id: req.user._id,
                 mon_hoc_id: monHoc._id,
@@ -542,7 +553,7 @@ const parseDueDates = (han_nop, gio_nop) => {
     let dueDateTime;
     if (typeof han_nop === "string" && !han_nop.includes("T")) {
         const timeStr = (gio_nop && gio_nop.trim()) ? gio_nop.trim() : "23:59";
-        dueDateTime = new Date(`${han_nop}T${timeStr}:00`);
+        dueDateTime = new Date(`${han_nop}T${timeStr}:00+07:00`);
     } else {
         dueDateTime = new Date(han_nop);
     }
