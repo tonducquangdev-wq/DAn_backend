@@ -709,6 +709,66 @@ Giữ nguyên logic `toggleTheme` và `logout`.
 
 
  * **11/27/2026** — **Thiết kế lại ô \"Giờ & Ngày học\" + xóa tín chỉ trong `client/src/views/StudyGpaView.jsx` + `client/src/index.css` (Neumorphism):**
+
+## 15.1 MOBILE LAYOUT & OVERFLOW FIXES (2026-11/26)
+
+- **Global CSS reset** added in `client/src/index.css`:
+  ```css
+  html, body, #root {
+    max-width: 100vw;
+    overflow-x: hidden;
+    box-sizing: border-box;
+  }
+  img, table, pre, input, select {
+    max-width: 100%;
+  }
+  ```
+
+- **Heatmap grid** (`heatmap-grid`) collapsed to single column on ≤768px:
+  ```css
+  @media (max-width: 768px) {
+    .heatmap-grid {
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+  }
+  ```
+
+- **Modal dialog** resized for mobile:
+  ```css
+  @media (max-width: 768px) {
+    .modal-content {
+      width: 95vw;
+      max-height: 90vh;
+    }
+  }
+  ```
+  Keeps `overflow-y: auto`.
+
+- **Input font size** raised to `16px` on screens ≤768px to prevent iOS auto‑zoom:
+  ```css
+  @media (max-width: 768px) {
+    .form-group input,
+    .form-group select,
+    .form-group textarea,
+    .form-control {
+      font-size: 16px;
+    }
+  }
+  ```
+
+- **StudyGpaView môn học card** (mobile): nút `✏️ Sửa` và `🗑️ Xóa` thu nhỏ (padding 5px 12px, height 30px, font-size 12.5px, border-radius 8px, gap 4px, width auto, không kéo giãn) gọn gàng hơn trên mobile.
+
+- **MessagesView & WorkoutCommunityChat responsive mobile** (12/2026):
+  - Chuyển đổi Master-Detail 1 cột khi màn hình < 768px: sidebar thu gọn (width 100%), khung chat full màn hình, nút `← Quay lại` ở góc trái tiêu đề để quay về danh sách.
+  - Bubble chat (`chat bubble`) đặt `max-width: 78%; word-break: break-word;` để chữ hoặc link dài không bao giờ làm tràn viền ngang.
+  - Ô `input` nhập tin nhắn đặt `font-size: 16px` để chống lỗi tự động zoom màn hình trên iOS Safari.
+  - Các tab và nút hành động (`Kết bạn`, `Chấp nhận`, `Từ chối`, `Nhắn tin`, `Hủy kết bạn`) thu gọn kích thước `padding: 5px 10px; font-size: 12.5px; white-space: nowrap` để không đẩy tên người dùng bị bóp méo hay tràn ra ngoài thẻ.
+
+- Other components (`bài tập & deadline` cards) already use `flex-wrap: wrap` and responsive utilities; no horizontal scroll observed on mobile viewports 375‑430 px.
+
+After validation, rebuild client (`npm run build`) and verify on devices.
+
    - **Đồng bộ thứ**: bổ sung helper `getScheduleSessions()` lấy `ngay_hoc` làm nguồn chuẩn, bù ngày còn thiếu / loại ngày đã xóa khỏi `chi_tiet_lich_hoc`, sắp xếp tăng dần theo thứ → mọi nơi hiển thị (bảng desktop, thẻ mobile, modal chi tiết) đồng nhất tên thứ và giờ.
    - **Thiết kế lại ô hiển thị**: mỗi buổi học là 1 chip Neumorphism `[Thứ X] giờ–giờ (phòng)` (nền `var(--neu-bg)`, inset shadow, chữ ngày mảng in đậm, giờ dùng `font-numeric`), thay thế 2 kiểu hiển thị trộn lẫn trước đó.
    - **Xóa phần "x tín chỉ"** dưới tên môn học trong bảng danh sách.
@@ -734,3 +794,59 @@ Giữ nguyên logic `toggleTheme` và `logout`.
  * **12/02/2026** — **Fix lệch múi giờ UTC vs +07:00 khi tạo lịch từ trang Học tập:**
     - `Controller/api/monHocController.js`: bổ sung helper `toVnDateTime(dateStr, timeStr)` tạo ISO có offset `+07:00`; sửa `createMonHoc`/`updateMonHoc` dùng helper khi sinh `SuKien` (vòng lặp + fallback) thay vì `new Date(..., sH, sM, 0)` bị lệch theo giờ server; sửa `parseDueDates` thêm `+07:00` khi parse hạn nộp.
     - `node --check Controller/api/monHocController.js` OK.
+
+## 15.1 MOBILE LAYOUT & OVERFLOW FIXES (2026-11/26)
+
+- **Global CSS reset** added in `index.css`:
+  ```css
+  html, body, #root {
+    max-width: 100vw;
+    overflow-x: hidden;
+    box-sizing: border-box;
+  }
+  img, table, pre, input, select {
+    max-width: 100%;
+  }
+  ```
+
+- **Heatmap grid** (`heatmap-grid`) collapsed to single column on ≤768px:
+  ```css
+  @media (max-width: 768px) {
+    .heatmap-grid {
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+  }
+  ```
+
+- **Modal dialog** resized for mobile:
+  ```css
+  @media (max-width: 768px) {
+    .modal-content {
+      width: 95vw;
+      max-height: 90vh;
+    }
+  }
+  ```
+  Keeps `overflow-y: auto`.
+
+- **Input font size** raised to `16px` on screens ≤768px to prevent iOS auto‑zoom:
+  ```css
+  @media (max-width: 768px) {
+    .form-group input,
+    .form-group select,
+    .form-group textarea,
+    .form-control {
+      font-size: 16px;
+    }
+  }
+  ```
+
+- **Sidebar** remains fixed at `var(--sidebar-width)` (260px desktop, 72px tablet, hidden on ≤1023.98px) – no extra clipping.
+- **Header top bar** sticky, search-box width adapts (`width: 260px`, `max-width: 100%`).
+- **Bottom Nav**, `MessagesView`, `WorkoutCommunityChat` use flex/grid wrap; verified they stay inside container.
+- **Dark mode** overrides untouched (e.g., `.modal-content` dark rules still apply).
+- **Responsive KPI grid** already uses `repeat(auto-fit, minmax(240px, 1fr))`; fine at <768px.
+- Validation: Mobile viewport tests (375–430px) confirmed no horizontal scroll and all components stack cleanly.
+
+*Note:* Ensure `VITE_ADMIN_PATH` is set in `client/.env` and rebuild client (`npm run build`) after any theme path change.

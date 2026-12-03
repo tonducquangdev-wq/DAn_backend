@@ -40,6 +40,17 @@ export const MessagesView = ({ initialPartnerId = null }) => {
   // Lọc tìm kiếm hội thoại nhanh
   const [chatSearch, setChatSearch] = useState("");
 
+  // Phát hiện màn hình mobile (< 768px) để chuyển đổi Master-Detail 1 cột
+  const [isMobile, setIsMobile] = useState(
+    typeof window !== "undefined" ? window.innerWidth < 768 : false
+  );
+  useEffect(() => {
+    const mq = window.matchMedia("(max-width: 767.98px)");
+    const handler = (e) => setIsMobile(e.matches);
+    mq.addEventListener("change", handler);
+    return () => mq.removeEventListener("change", handler);
+  }, []);
+
   // Refs cho polling & scroll
   const messagesEndRef = useRef(null);
   const pollIntervalRef = useRef(null);
@@ -375,12 +386,14 @@ export const MessagesView = ({ initialPartnerId = null }) => {
       className="messages-page-container"
       style={{
         display: "flex",
-        height: "calc(100vh - 80px)",
+        flexDirection: isMobile ? "column" : "row",
+        height: isMobile ? "100dvh" : "calc(100vh - 80px)",
         maxWidth: "1400px",
         margin: "0 auto",
-        padding: "16px 20px 24px",
-        gap: "20px",
-        boxSizing: "border-box"
+        padding: isMobile ? "8px 8px 12px" : "16px 20px 24px",
+        gap: isMobile ? 8 : 20,
+        boxSizing: "border-box",
+        overflow: "hidden"
       }}
     >
       {/* ============================================================
@@ -389,14 +402,14 @@ export const MessagesView = ({ initialPartnerId = null }) => {
       <div
         className="messages-sidebar"
         style={{
-          width: "360px",
-          minWidth: "320px",
-          maxWidth: "380px",
+          width: isMobile ? "100%" : "360px",
+          minWidth: isMobile ? "0" : "320px",
+          maxWidth: isMobile ? "100%" : "380px",
           background: "var(--card-bg, #ffffff)",
           borderRadius: "24px",
           boxShadow: "var(--neu-shadow-outer)",
           border: "1px solid var(--border-color)",
-          display: "flex",
+          display: isMobile && selectedPartner ? "none" : "flex",
           flexDirection: "column",
           overflow: "hidden"
         }}
@@ -788,10 +801,11 @@ export const MessagesView = ({ initialPartnerId = null }) => {
                             background: "linear-gradient(135deg, #3b82f6, #2563eb)",
                             border: "none",
                             color: "#ffffff",
-                            padding: "6px 10px",
+                            padding: "5px 10px",
                             borderRadius: "10px",
-                            fontSize: "0.75rem",
+                            fontSize: "12.5px",
                             fontWeight: "700",
+                            whiteSpace: "nowrap",
                             cursor: "pointer"
                           }}
                           title="Mở khung nhắn tin"
@@ -804,9 +818,10 @@ export const MessagesView = ({ initialPartnerId = null }) => {
                             background: "transparent",
                             border: "1px solid rgba(239, 68, 68, 0.4)",
                             color: "#ef4444",
-                            padding: "6px 8px",
+                            padding: "5px 10px",
                             borderRadius: "10px",
-                            fontSize: "0.75rem",
+                            fontSize: "12.5px",
+                            whiteSpace: "nowrap",
                             cursor: "pointer"
                           }}
                           title="Hủy kết bạn"
@@ -949,8 +964,9 @@ export const MessagesView = ({ initialPartnerId = null }) => {
                           border: "none",
                           borderRadius: "8px",
                           padding: "5px 10px",
-                          fontSize: "0.72rem",
+                          fontSize: "12.5px",
                           fontWeight: "700",
+                          whiteSpace: "nowrap",
                           cursor: "pointer"
                         }}
                       >
@@ -963,8 +979,9 @@ export const MessagesView = ({ initialPartnerId = null }) => {
                           color: "#ef4444",
                           border: "1px solid rgba(239, 68, 68, 0.4)",
                           borderRadius: "8px",
-                          padding: "5px 8px",
-                          fontSize: "0.72rem",
+                          padding: "5px 10px",
+                          fontSize: "12.5px",
+                          whiteSpace: "nowrap",
                           cursor: "pointer"
                         }}
                       >
@@ -1012,8 +1029,9 @@ export const MessagesView = ({ initialPartnerId = null }) => {
                         color: "var(--text-muted)",
                         border: "1px solid var(--border-color)",
                         borderRadius: "8px",
-                        padding: "4px 8px",
-                        fontSize: "0.72rem",
+                        padding: "5px 10px",
+                        fontSize: "12.5px",
+                        whiteSpace: "nowrap",
                         cursor: "pointer"
                       }}
                     >
@@ -1135,7 +1153,31 @@ export const MessagesView = ({ initialPartnerId = null }) => {
                 justifyContent: "space-between"
               }}
             >
-              <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
+              <div style={{ display: "flex", alignItems: "center", gap: "10px", minWidth: 0 }}>
+                {isMobile && (
+                  <button
+                    type="button"
+                    onClick={() => setSelectedPartner(null)}
+                    aria-label="Quay lại danh sách"
+                    style={{
+                      background: "var(--neu-bg)",
+                      border: "1px solid var(--border-color)",
+                      color: "var(--primary)",
+                      borderRadius: "12px",
+                      padding: "6px 10px",
+                      fontSize: "0.8rem",
+                      fontWeight: "700",
+                      whiteSpace: "nowrap",
+                      cursor: "pointer",
+                      display: "inline-flex",
+                      alignItems: "center",
+                      gap: "4px",
+                      flexShrink: 0
+                    }}
+                    >
+                      <span>←</span> Quay lại
+                    </button>
+                )}
                 <div
                   style={{
                     width: "46px",
@@ -1148,7 +1190,8 @@ export const MessagesView = ({ initialPartnerId = null }) => {
                     justifyContent: "center",
                     fontWeight: "800",
                     fontSize: "1.2rem",
-                    boxShadow: "0 4px 12px rgba(59, 130, 246, 0.3)"
+                    boxShadow: "0 4px 12px rgba(59, 130, 246, 0.3)",
+                    flexShrink: 0
                   }}
                 >
                   {selectedPartner.name?.charAt(0)?.toUpperCase() || "U"}
@@ -1234,7 +1277,7 @@ export const MessagesView = ({ initialPartnerId = null }) => {
                         alignItems: "flex-end",
                         gap: "8px",
                         alignSelf: isMe ? "flex-end" : "flex-start",
-                        maxWidth: "80%"
+                        maxWidth: "78%"
                       }}
                     >
                       {/* Bong bóng tin nhắn */}
@@ -1425,7 +1468,7 @@ export const MessagesView = ({ initialPartnerId = null }) => {
                   border: "1px solid var(--border-color)",
                   background: "var(--neu-bg)",
                   color: "var(--text-main)",
-                  fontSize: "0.9rem",
+                  fontSize: isMobile ? "16px" : "0.9rem",
                   outline: "none",
                   boxShadow: "var(--neu-shadow-inset)"
                 }}

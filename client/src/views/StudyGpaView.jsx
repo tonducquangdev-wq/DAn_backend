@@ -68,6 +68,7 @@ export const StudyGpaView = ({ onNavigateToTutor, onOpenDangKyGiaSu }) => {
   const [editingMonId, setEditingMonId] = useState(null);
   const [isViewingTutors, setIsViewingTutors] = useState(false);
   const [toastMsg, setToastMsg] = useState(null);
+  const [expandedCourseId, setExpandedCourseId] = useState(null);
 
   const initialMonForm = {
     ten_mon: "",
@@ -589,24 +590,35 @@ export const StudyGpaView = ({ onNavigateToTutor, onOpenDangKyGiaSu }) => {
                         boxShadow: "3px 3px 8px var(--neu-shadow-dark), -3px -3px 8px var(--neu-shadow-light)"
                       }}
                     >
-                      {/* Card Header: Tên môn, Trạng thái, Nút xóa */}
-                      <div className="d-flex justify-content-between align-items-start gap-2 mb-2">
-                        <div className="flex-grow-1 min-w-0">
-                          <div className="d-flex align-items-center gap-2 mb-1">
-                            <span
-                              style={{
-                                width: "8px",
-                                height: "8px",
-                                borderRadius: "50%",
-                                backgroundColor: m.mau_sac || "var(--primary)",
-                                flexShrink: 0
-                              }}
-                            />
-                            <h4 className="fw-bold mb-0 text-truncate text-main" style={{ fontSize: "0.98rem" }}>
-                              {m.ten_mon}
-                            </h4>
-                          </div>
-                          <div className="d-flex align-items-center gap-2 flex-wrap">
+                      {/* Header accordion: tên môn + chevron */}
+                      <div
+                        className="d-flex align-items-center justify-content-between"
+                        style={{ cursor: "pointer", userSelect: "none" }}
+                        onClick={() => setExpandedCourseId(expandedCourseId === m._id ? null : m._id)}
+                      >
+                        <div className="d-flex align-items-center gap-2 flex-grow-1 min-w-0">
+                          <span
+                            style={{
+                              width: "8px",
+                              height: "8px",
+                              borderRadius: "50%",
+                              backgroundColor: m.mau_sac || "var(--primary)",
+                              flexShrink: 0
+                            }}
+                          />
+                          <h4 className="fw-bold mb-0 text-truncate text-main" style={{ fontSize: "0.98rem" }}>
+                            {m.ten_mon}
+                          </h4>
+                        </div>
+                        <span style={{ fontWeight: 700, color: "var(--primary)" }}>
+                          {expandedCourseId === m._id ? "▾" : "▸"}
+                        </span>
+                      </div>
+
+                      {expandedCourseId === m._id && (
+                        <div className="mt-2">
+                          {/* Trạng thái + Phòng học */}
+                          <div className="d-flex align-items-center gap-2 flex-wrap mb-2">
                             <span
                               className="badge rounded-pill"
                               style={{
@@ -636,62 +648,51 @@ export const StudyGpaView = ({ onNavigateToTutor, onOpenDangKyGiaSu }) => {
                               </span>
                             )}
                           </div>
-                        </div>
-                        <div className="d-flex gap-2 flex-shrink-0">
-                          <button
-                            type="button"
-                            className="btn-primary"
-                            style={{ padding: "5px 10px", fontSize: "0.75rem" }}
-                            onClick={() => openEditModal(m._id)}
-                          >
-                            ✏️ Sửa
-                          </button>
-                          <button
-                            type="button"
-                            className="btn-table-action-delete"
-                            style={{ padding: "5px 10px", fontSize: "0.75rem" }}
-                            onClick={() => handleDeleteMon(m._id, m.ten_mon)}
-                            title="Xóa môn học"
-                          >
-                            <i className="bi bi-trash3-fill"></i>
-                            <span>Xóa</span>
-                          </button>
-                        </div>
-                      </div>
 
-                      {/* Card Details Grid */}
-                      <div className="row g-2 pt-2 border-top" style={{ fontSize: "0.82rem", borderColor: "var(--border-color)" }}>
-                        <div className="col-12 text-muted">
-                          {(() => {
-                            const sched = formatSubjectSchedule(m);
-                            return (
-                              <div className="d-flex flex-wrap gap-1 align-items-center schedule-times">
-                                {sched.sessions.map(s => (
-                                  <div
-                                    key={s.thu_trong_tuan}
-                                    className="sched-chip"
-                                  >
-                                    <span className="sched-chip-day">{DAY_FULL[s.thu_trong_tuan] || `T${s.thu_trong_tuan}`}</span>
-                                    <span className="sched-chip-time font-numeric">{s.gio_bat_dau} – {s.gio_ket_thuc}</span>
-                                    {s.phong_hoc && s.phong_hoc !== m.phong_hoc && (
-                                      <span className="sched-chip-room text-muted">({s.phong_hoc})</span>
-                                    )}
-                                  </div>
-                                ))}
-                                {sched.sessions.length === 0 && (
-                                  <span className="text-muted" style={{ fontSize: "0.82rem" }}>{sched.daysStr || "—"}</span>
+                          {/* Lịch học */}
+                          <div className="d-flex flex-wrap gap-1 align-items-center schedule-times mb-2">
+                            {formatSubjectSchedule(m).sessions.map(s => (
+                              <div key={s.thu_trong_tuan} className="sched-chip">
+                                <span className="sched-chip-day">{DAY_FULL[s.thu_trong_tuan] || `T${s.thu_trong_tuan}`}</span>
+                                <span className="sched-chip-time font-numeric">{s.gio_bat_dau} – {s.gio_ket_thuc}</span>
+                                {s.phong_hoc && s.phong_hoc !== m.phong_hoc && (
+                                  <span className="sched-chip-room text-muted">({s.phong_hoc})</span>
                                 )}
                               </div>
-                            );
-                          })()}
+                            ))}
+                            {formatSubjectSchedule(m).sessions.length === 0 && (
+                              <span className="text-muted" style={{ fontSize: "0.82rem" }}>{formatSubjectSchedule(m).daysStr || "—"}</span>
+                            )}
+                          </div>
+
+                          {/* Giảng viên + Thời gian khóa */}
+                          <div className="d-flex flex-wrap gap-2 small text-muted mb-2">
+                            <span>GV: <strong className="text-main">{m.giang_vien || "Chưa cập nhật"}</strong></span>
+                            <span>Khóa: <strong className="text-main fw-medium">{formatDateDisplay(m.ngay_bat_dau)} → {formatDateDisplay(m.ngay_ket_thuc)}</strong></span>
+                          </div>
+
+                          {/* Action buttons */}
+                          <div className="d-flex gap-1" onClick={e => e.stopPropagation()}>
+                            <button
+                              type="button"
+                              className="btn-primary btn-sm"
+                              style={{ padding: "5px 12px", height: "30px", fontSize: "12.5px", borderRadius: "8px", width: "auto", display: "inline-flex", alignItems: "center", gap: "4px" }}
+                              onClick={() => openEditModal(m._id)}
+                            >
+                              <span>✏️</span> Sửa
+                            </button>
+                            <button
+                              type="button"
+                              className="btn-table-action-delete btn-sm"
+                              style={{ padding: "5px 12px", height: "30px", fontSize: "12.5px", borderRadius: "8px", width: "auto", display: "inline-flex", alignItems: "center", gap: "4px" }}
+                              onClick={() => handleDeleteMon(m._id, m.ten_mon)}
+                              title="Xóa môn học"
+                            >
+                              <i className="bi bi-trash3-fill"></i> Xóa
+                            </button>
+                          </div>
                         </div>
-                        <div className="col-12 col-sm-6 text-muted">
-                          <i className="bi bi-person me-1 text-muted"></i> GV: <strong className="text-main">{m.giang_vien || "Chưa cập nhật"}</strong>
-                        </div>
-                        <div className="col-12 col-sm-6 text-muted">
-                          <i className="bi bi-calendar-range me-1 text-muted"></i> Khóa: <span className="text-main fw-medium">{formatDateDisplay(m.ngay_bat_dau)} → {formatDateDisplay(m.ngay_ket_thuc)}</span>
-                        </div>
-                      </div>
+                      )}
                     </div>
                   </div>
                 ))}

@@ -165,8 +165,8 @@ export const WorkoutCommunityChat = ({ isOpen, onClose }) => {
         right: "32px",
         width: "380px",
         maxWidth: "calc(100vw - 32px)",
-        height: "540px",
-        maxHeight: "calc(100vh - 130px)",
+        height: "min(540px, calc(100dvh - 130px))",
+        maxHeight: "calc(100dvh - 130px)",
         background: "var(--card-bg, #ffffff)",
         borderRadius: "26px",
         boxShadow: "0 20px 50px rgba(0, 0, 0, 0.25), 0 4px 14px rgba(0, 0, 0, 0.1)",
@@ -295,7 +295,7 @@ export const WorkoutCommunityChat = ({ isOpen, onClose }) => {
                   alignItems: "flex-end",
                   gap: "8px",
                   alignSelf: isMe ? "flex-end" : "flex-start",
-                  maxWidth: "88%"
+                  maxWidth: "78%"
                 }}
               >
                 {/* Avatar người gửi */}
@@ -579,7 +579,7 @@ export const WorkoutCommunityChat = ({ isOpen, onClose }) => {
               background: "var(--neu-bg)",
               border: "1px solid var(--border-color)",
               color: "var(--text-main)",
-              fontSize: "0.88rem",
+              fontSize: "16px",
               outline: "none",
               boxShadow: "inset 2px 2px 5px var(--neu-inset-dark), inset -2px -2px 5px var(--neu-inset-light)"
             }}
